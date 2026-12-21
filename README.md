@@ -31,11 +31,19 @@ A fulfillment centre of 80 m × 60 m, defined in one file: `frontend/static/js/w
   Each order goes to the trip where it adds the fewest metres, including trips already under
   way, so nearby orders share one robot instead of sending many. Urgent orders only share a
   trip with other Urgent orders.
+- Which robot gets which orders: a **genetic algorithm**
+  ([fleet_genetic.js](frontend/static/js/fleet_genetic.js)). One gene per order = its robot;
+  a population of 60 allocations evolves with tournament selection, uniform crossover,
+  mutation (move / swap orders), capacity repair and elitism, seeded with the greedy answer.
+  Both answers are measured exactly and the shorter one is used. In a test with 80 orders
+  for 8 robots the genetic algorithm needed 1,171 m against 1,835 m for greedy (36% less).
 - Shelf order: exact Held-Karp dynamic programming up to 12 stops (the guaranteed shortest
   route), cheapest insertion + 2-opt above that.
 - The Route Optimization panel below the 3D view shows, for every robot: its route leg by
   leg, the optimized distance against the order entered / nearest-shelf-next / one trip per
   order, the metres saved, planned vs driven distance, and the closest any two robots came.
+  It also compares the genetic algorithm with greedy for every decision (metres, generations,
+  convergence chart) and lets you switch between them.
 - Only one browser tab drives the robots; other tabs of the dashboard wait on standby.
 
 ## Run locally

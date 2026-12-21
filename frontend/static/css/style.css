@@ -852,3 +852,168 @@ main {
         grid-template-columns: 140px minmax(0, 1fr) 90px;
     }
 }
+
+
+/* =====================================================
+   Genetic algorithm vs greedy (Route Optimization panel)
+   ===================================================== */
+
+.ga-box {
+    margin-bottom: 22px;
+    padding: 18px 20px;
+    background: #132339;
+    border: 1px solid #2d4059;
+    border-radius: 10px;
+}
+
+.ga-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    margin-bottom: 10px;
+}
+
+.ga-head h3 {
+    font-size: 18px;
+}
+
+.ga-method {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #b8c5d6;
+    font-size: 14px;
+}
+
+.ga-method select {
+    padding: 6px 10px;
+    color: #ffffff;
+    background: #0d1a2c;
+    border: 1px solid #405a78;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.ga-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin: 14px 0 16px;
+}
+
+.ga-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #0d1a2c;
+    border: 1px solid #22344c;
+    border-radius: 8px;
+}
+
+.ga-stat span {
+    color: #8ea2b9;
+    font-size: 12px;
+}
+
+.ga-stat b {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ga-body {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.ga-chart-wrap {
+    margin: 0;
+}
+
+.ga-chart-wrap figcaption {
+    margin-bottom: 6px;
+    color: #d6e0ec;
+    font-size: 14px;
+}
+
+.ga-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.ga-grid {
+    stroke: #22344c;
+    stroke-width: 1;
+}
+
+.ga-axis {
+    fill: #8ea2b9;
+    font-size: 11px;
+}
+
+.ga-label {
+    fill: #d6e0ec;
+    font-size: 12px;
+}
+
+.ga-label.strong {
+    font-weight: bold;
+}
+
+.ga-greedy {
+    stroke: #8ea2b9;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+.ga-line {
+    fill: none;
+    stroke: #338ced;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.ga-dot {
+    fill: #338ced;
+    stroke: #132339;
+    stroke-width: 2;
+}
+
+.ga-note {
+    margin-top: 6px;
+    color: #8ea2b9;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.ga-runs-wrap {
+    margin-bottom: 0;
+}
+
+.ga-used {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+}
+
+.ga-used.ga {
+    background: rgba(51, 140, 237, 0.2);
+    color: #9cc8f7;
+}
+
+.ga-used.greedy {
+    background: rgba(142, 162, 185, 0.18);
+    color: #c9d4e1;
+}
+
+@media (max-width: 1100px) {
+
+    .ga-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

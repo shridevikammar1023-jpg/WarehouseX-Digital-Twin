@@ -20,6 +20,8 @@ import {
 
 import { setShelfHighlight } from "./warehouse_builder.js";
 
+import { geneticAllocate, GA_DEFAULTS } from "./fleet_genetic.js";
+
 
 // =====================================================
 // WarehouseX Fleet Manager
@@ -211,6 +213,17 @@ export function createFleet({
     let calcTimer = 0;
     const placedBoxes = [];
     const planStats = { count: 0, totalMs: 0, slowest: { ms: 0 }, failures: [] };
+
+    // Fleet allocation: genetic algorithm against greedy
+    const ALLOC_KEY = "warehousex-allocation";
+    const allocation = {
+        method: localStorage.getItem(ALLOC_KEY) === "greedy" ? "greedy" : "ga",
+        runs: [],                 // latest decisions, newest first
+        decisions: 0,
+        greedyTotal: 0,           // exact metres of the greedy answers
+        gaTotal: 0,               // exact metres of the genetic algorithm answers
+        usedSaved: 0              // metres saved by the answers actually used
+    };
 
     // Robot-to-robot distances, checked every frame
     const safety = {
@@ -1173,6 +1186,120 @@ export function createFleet({
         dispatchTimer = setTimeout(dispatch, delay);
     }
 
+    // Exact extra metres of a trip for its new orders: Held-Karp
+    // route with the new stops minus the route without them
+    function exactExtraMetres(trip) {
+        if (!trip.orders.length) return 0;
+        const base = trip.baseStops || [];
+        const route = stops => trip.fixed.length
+            ? walk(trip.start, trip.fixed[0].cell) + bestStopOrder(trip.fixed[0].cell, stops).metres
+            : bestStopOrder(trip.start, stops).metres;
+        return route(trip.stops) - (trip.running ? route(base) : 0);
+    }
+
+    const exactFleetMetres = tripList => tripList.reduce((m, trip) => m + exactExtraMetres(trip), 0);
+
+    const splitText = (tripList, before) => tripList
+        .map((trip, k) => [trip.robot.name, trip.orders.length - before[k].orders.length])
+        .filter(([, n]) => n > 0)
+        .map(([name, n]) => `${name.replace("AMR-", "")}×${n}`)
+        .join(" ");
+    const assignedCount = tripList => tripList.reduce((n, trip) => n + trip.orders.length, 0);
+
+    // Run the genetic algorithm on the non-urgent orders and compare it
+    // with the greedy answer. Returns null when there is no real choice
+    // (one robot, one order, or every order fixed to one robot).
+    async function geneticDecision(trips, greedyTrips, normal, stopFor) {
+
+        // Trips that can take normal orders
+        const open = trips
+            .map((trip, index) => ({ trip, index }))
+            .filter(({ trip }) => trip.urgent !== true && (trip.size || 0) + trip.orders.length < capacity);
+
+        if (normal.length < 2 || open.length < 2) return null;
+
+        const allowed = normal.map(order => {
+            const assigned = String(order.robot || "").toUpperCase();
+            return open.map((o, t) => (!assigned || o.trip.robot.name === assigned) ? t : -1).filter(t => t >= 0);
+        });
+        if (!allowed.some(list => list.length > 1)) return null;
+
+        // Items: waiting orders, then stops already on running trips
+        const items = normal.map(order => ({ cell: stopFor(order).cell }));
+        const pinnedTrip = normal.map(() => -1);
+        open.forEach(({ trip }, t) => trip.stops.forEach(stop => { items.push({ cell: stop.cell }); pinnedTrip.push(t); }));
+
+        // Greedy answer as the first chromosome
+        const seed = normal.map(order => {
+            const k = greedyTrips.findIndex(trip => trip.orders.includes(order));
+            return open.findIndex(o => o.index === k);
+        });
+
+        const result = await geneticAllocate({
+            items,
+            orderCount: normal.length,
+            pinnedTrip,
+            trips: open.map(({ trip }) => ({
+                anchor: trip.fixed.length ? trip.fixed[0].cell : trip.start,
+                room: capacity - (trip.size || 0) - trip.orders.length
+            })),
+            allowed,
+            penalty: normal.map(order => 5000 + 1000 * (PRIORITY_RANK[order.priority] || 1)),
+            walk,
+            dropMetres: cell => walk(cell, nearestDrop(cell))
+        }, seed, { yield: () => new Promise(resolve => setTimeout(resolve, 0)) });
+
+        // Trips as the genetic algorithm wants them
+        const gaTrips = trips.map(trip => ({ ...trip, stops: [...trip.stops], orders: [...trip.orders] }));
+        result.genes.forEach((gene, i) => {
+            if (gene < 0) return;
+            const trip = gaTrips[open[gene].index];
+            trip.orders.push(normal[i]);
+            trip.stops.push(stopFor(normal[i]));
+            trip.urgent = false;
+        });
+
+        // Measure both answers the same exact way
+        // (metres of urgent orders handed out before are the same in both)
+        const before = exactFleetMetres(trips);
+        const greedyMetres = exactFleetMetres(greedyTrips) - before;
+        const gaMetres = exactFleetMetres(gaTrips) - before;
+        const greedyCount = assignedCount(greedyTrips);
+        const gaCount = assignedCount(gaTrips);
+        const gaBetter = gaCount > greedyCount || (gaCount === greedyCount && gaMetres < greedyMetres - 0.01);
+        const used = allocation.method === "ga" && gaBetter ? "ga" : "greedy";
+
+        const run = {
+            time: new Date().toLocaleTimeString(),
+            orders: normal.length,
+            robots: open.length,
+            greedy: greedyMetres,
+            ga: gaMetres,
+            comparable: gaCount === greedyCount,
+            used,
+            generations: result.generations,
+            evaluations: result.evaluations,
+            population: result.population,
+            ms: result.ms,
+            history: result.history,
+            greedyEstimate: result.greedyFitness,
+            // orders per robot in each answer
+            gaSplit: splitText(gaTrips, trips),
+            greedySplit: splitText(greedyTrips, trips)
+        };
+
+        allocation.runs.unshift(run);
+        allocation.runs.length = Math.min(allocation.runs.length, 12);
+        if (run.comparable) {
+            allocation.decisions++;
+            allocation.greedyTotal += greedyMetres;
+            allocation.gaTotal += gaMetres;
+            allocation.usedSaved += used === "ga" ? greedyMetres - gaMetres : 0;
+        }
+
+        return { used, trips: gaTrips };
+    }
+
     async function dispatch() {
 
         if (dispatching || emergency || !driving) return;
@@ -1233,6 +1360,7 @@ export function createFleet({
                     return {
                         robot, running: true, start: robot.cell,
                         fixed: left.slice(0, fixed), stops: left.slice(fixed), orders: [],
+                        baseStops: left.slice(fixed),
                         size: robot.mission.stops.length,
                         urgent: urgent(robot.mission.stops[0].order)
                     };
@@ -1240,34 +1368,63 @@ export function createFleet({
             ];
 
             const tripCost = trip => tourMetres(trip.start, [...trip.fixed, ...trip.stops]);
+            const stopOf = new Map();
+            const stopFor = order => {
+                if (!stopOf.has(order.order_id)) stopOf.set(order.order_id, makeStops([order])[0]);
+                return stopOf.get(order.order_id);
+            };
 
-            for (const order of candidates.filter(shelfOk)) {
+            // Greedy: orders one by one (highest priority first), each
+            // to the trip where it adds the fewest metres
+            const greedyAllocate = (tripList, orders) => {
+                for (const order of orders) {
 
-                const [stop] = makeStops([order]);
-                const assigned = String(order.robot || "").toUpperCase();
-                let best = null;
+                    const stop = stopFor(order);
+                    const assigned = String(order.robot || "").toUpperCase();
+                    let best = null;
 
-                for (const trip of trips) {
-                    if (assigned && trip.robot.name !== assigned) continue;
-                    if ((trip.size || 0) + trip.orders.length >= capacity) continue;
-                    if (trip.urgent !== null && trip.urgent !== urgent(order)) continue;
+                    for (const trip of tripList) {
+                        if (assigned && trip.robot.name !== assigned) continue;
+                        if ((trip.size || 0) + trip.orders.length >= capacity) continue;
+                        if (trip.urgent !== null && trip.urgent !== urgent(order)) continue;
 
-                    const now = trip.orders.length || trip.running ? tripCost(trip) : 0;
-                    const ins = cheapestInsertion(trip.start, [...trip.fixed, ...trip.stops], stop, trip.fixed.length);
-                    const extra = ins.metres - now;
+                        const now = trip.orders.length || trip.running ? tripCost(trip) : 0;
+                        const ins = cheapestInsertion(trip.start, [...trip.fixed, ...trip.stops], stop, trip.fixed.length);
+                        const extra = ins.metres - now;
 
-                    if (!best || extra < best.extra) best = { trip, extra, order: ins.order };
+                        if (!best || extra < best.extra) best = { trip, extra, order: ins.order };
+                    }
+
+                    if (!best) continue;                 // no room right now: waits in the queue
+
+                    const trip = best.trip;
+                    trip.stops = best.order.slice(trip.fixed.length);
+                    trip.orders.push(order);
+                    trip.urgent = urgent(order);
                 }
+            };
 
-                if (!best) continue;                     // no room right now: waits in the queue
+            const ready = candidates.filter(shelfOk);
 
-                const trip = best.trip;
-                trip.stops = best.order.slice(trip.fixed.length);
-                trip.orders.push(order);
-                trip.urgent = urgent(order);
-            }
+            // Urgent orders first, always greedy (fastest decision)
+            greedyAllocate(trips, ready.filter(urgent));
 
-            const used = trips.filter(trip => trip.orders.length);
+            // Other orders: greedy and the genetic algorithm both split
+            // them between the robots; the shorter answer is used
+            const normal = ready.filter(order => !urgent(order));
+            const copyTrips = list => list.map(trip => ({ ...trip, stops: [...trip.stops], orders: [...trip.orders] }));
+
+            const greedyTrips = copyTrips(trips);
+            greedyAllocate(greedyTrips, normal);
+
+            let chosen = greedyTrips;
+            const decision = await geneticDecision(trips, greedyTrips, normal, stopFor);
+            if (emergency) return;
+            if (decision && decision.used === "ga") chosen = decision.trips;
+
+            trips.splice(0, trips.length, ...chosen);
+
+            const used = trips.filter(trip => trip.orders.length && (trip.running ? canExtend(trip.robot) : isAvailable(trip.robot)));
             queueCount = candidates.length - used.reduce((n, trip) => n + trip.orders.length, 0);
 
             for (const trip of used) {
@@ -1672,6 +1829,8 @@ export function createFleet({
 
         if (!routePanel.body) return;
 
+        renderGaPanel();
+
         if (routePanel.capacity) routePanel.capacity.textContent = String(capacity);
 
         // Safety line
@@ -1788,6 +1947,91 @@ export function createFleet({
 
             `<table class="route-legs"><thead><tr><th>#</th><th>From</th><th>To</th><th>Item</th>` +
             `<th>Leg</th><th>Total</th><th></th></tr></thead><tbody>${legRows}</tbody></table>`;
+    }
+
+    // Genetic algorithm vs greedy
+    const gaPanel = {
+        method: document.getElementById("alloc-method"),
+        population: document.getElementById("ga-population"),
+        summary: document.getElementById("ga-summary"),
+        chart: document.getElementById("ga-chart"),
+        runs: document.getElementById("ga-runs")
+    };
+
+    if (gaPanel.method) {
+        gaPanel.method.value = allocation.method;
+        gaPanel.method.addEventListener("change", () => {
+            allocation.method = gaPanel.method.value === "greedy" ? "greedy" : "ga";
+            localStorage.setItem(ALLOC_KEY, allocation.method);
+        });
+    }
+    if (gaPanel.population) gaPanel.population.textContent = String(GA_DEFAULTS.population);
+
+    function convergenceChart(run) {
+
+        const W = 560, H = 210, L = 58, R = 110, TOP = 14, B = 34;
+        const values = run.history;
+        const top = Math.max(run.greedyEstimate, ...values);
+        const bottom = Math.min(...values);
+        const pad = Math.max(1, (top - bottom) * 0.15);
+        const y0 = bottom - pad, y1 = top + pad;
+        const x = g => L + (W - L - R) * (values.length > 1 ? g / (values.length - 1) : 0);
+        const y = v => TOP + (H - TOP - B) * (1 - (v - y0) / (y1 - y0));
+        const points = values.map((v, g) => `${x(g).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+        const last = values[values.length - 1];
+        const ticks = [y0 + pad, (y0 + y1) / 2, y1 - pad];
+
+        return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Best allocation metres per generation: ` +
+            `from ${Math.round(values[0])} m to ${Math.round(last)} m over ${values.length - 1} generations; greedy ${Math.round(run.greedyEstimate)} m">` +
+            ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="ga-grid"/>` +
+                `<text x="${L - 8}" y="${y(v) + 4}" class="ga-axis" text-anchor="end">${Math.round(v)} m</text>`).join("") +
+            `<line x1="${L}" x2="${W - R}" y1="${y(run.greedyEstimate)}" y2="${y(run.greedyEstimate)}" class="ga-greedy"/>` +
+            `<text x="${W - R + 8}" y="${y(run.greedyEstimate) + 4}" class="ga-label">Greedy ${Math.round(run.greedyEstimate)} m</text>` +
+            `<polyline points="${points}" class="ga-line"/>` +
+            `<circle cx="${x(values.length - 1)}" cy="${y(last)}" r="4" class="ga-dot"/>` +
+            `<text x="${W - R + 8}" y="${y(last) + (Math.abs(y(last) - y(run.greedyEstimate)) < 14 ? 16 : 4)}" class="ga-label strong">GA ${Math.round(last)} m</text>` +
+            `<text x="${L}" y="${H - 10}" class="ga-axis">generation 0</text>` +
+            `<text x="${W - R}" y="${H - 10}" class="ga-axis" text-anchor="end">${values.length - 1}</text>` +
+            `</svg>`;
+    }
+
+    function renderGaPanel() {
+
+        if (!gaPanel.summary) return;
+
+        const a = allocation;
+        const saved = a.greedyTotal - a.gaTotal;
+        const last = a.runs[0];
+
+        gaPanel.summary.innerHTML = [
+            ["Decisions compared", a.decisions],
+            ["Fleet metres · greedy", m0(a.greedyTotal)],
+            ["Fleet metres · genetic", m0(a.gaTotal)],
+            ["Genetic saves", a.decisions ? `${m0(saved)} (${pct(saved, a.greedyTotal)}%)` : "–"],
+            ["Last run", last ? `${last.generations} generations · ${last.evaluations.toLocaleString()} allocations tried · ${Math.round(last.ms)} ms` : "waiting for orders"]
+        ].map(([label, value]) => `<div class="ga-stat"><span>${label}</span><b>${value}</b></div>`).join("");
+
+        if (gaPanel.chart) {
+            gaPanel.chart.innerHTML = last
+                ? convergenceChart(last) +
+                  `<p class="ga-note">Line: shortest allocation found so far (quick route estimate inside the algorithm). ` +
+                  `The table measures both final answers exactly.</p>`
+                : `<p class="muted">The chart appears when at least 2 orders can go to 2 or more robots.</p>`;
+        }
+
+        if (gaPanel.runs) {
+            gaPanel.runs.innerHTML = a.runs.length
+                ? a.runs.map(run => {
+                    const d = run.greedy - run.ga;
+                    return `<tr title="Greedy: ${esc(run.greedySplit)} | Genetic: ${esc(run.gaSplit)}">` +
+                        `<td>${esc(run.time)}</td><td>${run.orders}</td><td>${run.robots}</td>` +
+                        `<td>${m0(run.greedy)}</td><td class="best">${m0(run.ga)}</td>` +
+                        `<td class="${d > 0.5 ? "saved" : ""}">${run.comparable ? `${m0(d)} <small>(${pct(d, run.greedy)}%)</small>` : "<small>more orders placed</small>"}</td>` +
+                        `<td>${run.generations} <small>${Math.round(run.ms)} ms</small></td>` +
+                        `<td><span class="ga-used ${run.used}">${run.used === "ga" ? "Genetic" : "Greedy"}</span></td></tr>`;
+                }).join("")
+                : `<tr><td colspan="8" class="muted">No decision yet</td></tr>`;
+        }
     }
 
     routePanel.body?.addEventListener("click", event => {
@@ -1978,6 +2222,7 @@ export function createFleet({
         robots: fleet,
         planStats,
         safety,
+        allocation,
         positions: () => fleet.map(r => ({
             name: r.name, x: r.mesh.position.x, z: r.mesh.position.z,
             state: r.state, mode: r.mode, holding: r.hold > 0

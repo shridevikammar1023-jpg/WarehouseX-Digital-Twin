@@ -411,6 +411,57 @@
 
         <div id="route-safety" class="route-safety" aria-live="polite"></div>
 
+        <div class="ga-box">
+
+            <div class="ga-head">
+                <h3>🧬 Which robot gets which orders: genetic algorithm vs greedy</h3>
+                <label class="ga-method">
+                    Use
+                    <select id="alloc-method">
+                        <option value="ga">Genetic algorithm (if shorter)</option>
+                        <option value="greedy">Greedy only</option>
+                    </select>
+                </label>
+            </div>
+
+            <p class="route-method">
+                Each time orders are handed out, two methods split them between the robots.
+                <b>Greedy</b> takes the orders one by one and gives each to the robot where it adds
+                the fewest metres. The <b>genetic algorithm</b> evolves a population of
+                <span id="ga-population">60</span> complete allocations (one gene per order = its robot)
+                with tournament selection, crossover, mutation (move or swap orders) and repair for
+                trip capacity. Both answers are then measured the same exact way (Held-Karp route for
+                every robot) and the shorter one is used.
+            </p>
+
+            <div id="ga-summary" class="ga-summary"></div>
+
+            <div class="ga-body">
+                <figure class="ga-chart-wrap">
+                    <figcaption>Last decision: best allocation per generation</figcaption>
+                    <div id="ga-chart" class="ga-chart"></div>
+                </figure>
+                <div class="route-table-wrap ga-runs-wrap">
+                    <table class="ga-runs">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Orders</th>
+                                <th>Robots</th>
+                                <th>Greedy</th>
+                                <th>Genetic</th>
+                                <th>Saved</th>
+                                <th>Generations</th>
+                                <th>Used</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ga-runs"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
         <div class="route-table-wrap">
             <table class="route-fleet">
                 <thead>
