@@ -67,8 +67,13 @@ const camera =
 // Overview of the whole fulfillment centre
 camera.position.set(
     0,
-    62,
-    66
+    56,
+    59
+);
+
+// Narrow windows: step back so the whole floor fits
+camera.position.multiplyScalar(
+    Math.max(1, 1.55 / camera.aspect)
 );
 
 
@@ -292,6 +297,20 @@ function animate() {
 
 animate();
 
+// Browsers pause requestAnimationFrame in hidden tabs. A worker timer
+// is not paused, so it keeps the robots working while this tab is
+// hidden (for example while Route Optimization is open in another tab).
+// Nothing is drawn then; the view catches up when the tab is shown.
+const ticker = new Worker(URL.createObjectURL(new Blob(
+    ["setInterval(() => postMessage(0), 50);"],
+    { type: "text/javascript" }
+)));
+
+ticker.onmessage = () => {
+    if (!document.hidden) return;
+    fleet?.update(Math.min(clock.getDelta(), 0.1));
+};
+
 // For debugging (draw calls: warehouseScene.renderer.info.render.calls)
 window.warehouseScene = { scene, camera, renderer };
 
@@ -324,4 +343,16 @@ window.addEventListener(
         );
     }
 );
+
+// The view also changes size without a window resize (full screen,
+// page layout), so watch the container itself
+new ResizeObserver(() => {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (!width || !height) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+    renderer.shadowMap.needsUpdate = true;
+}).observe(container);
 

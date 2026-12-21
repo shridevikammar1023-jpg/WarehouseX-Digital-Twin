@@ -39,11 +39,20 @@ A fulfillment centre of 80 m × 60 m, defined in one file: `frontend/static/js/w
   for 8 robots the genetic algorithm needed 1,171 m against 1,835 m for greedy (36% less).
 - Shelf order: exact Held-Karp dynamic programming up to 12 stops (the guaranteed shortest
   route), cheapest insertion + 2-opt above that.
-- The Route Optimization panel below the 3D view shows, for every robot: its route leg by
-  leg, the optimized distance against the order entered / nearest-shelf-next / one trip per
-  order, the metres saved, planned vs driven distance, and the closest any two robots came.
-  It also compares the genetic algorithm with greedy for every decision (metres, generations,
-  convergence chart) and lets you switch between them.
+- The **Dashboard** shows the 3D warehouse, live numbers (robots working, orders waiting,
+  delivered, distance saved, safety) and the robot panel (fleet, selected robot, Automatic /
+  Manual mode, manual drive pad, emergency stop).
+- The **Route Optimization** page (top bar → "Route Optimization ↗") opens in its own window
+  next to the Dashboard and updates twice a second from it:
+  - Run summary: trips, packs delivered, items, distance driven and metres per pack per robot.
+  - Fleet routes: each trip's optimized distance against the order entered /
+    nearest-shelf-next / one trip per order, metres saved, planned vs driven.
+  - Genetic algorithm: every allocation decision against greedy (metres, generations,
+    convergence chart), with a switch between the two.
+  - Robot calculation: one robot's route leg by leg.
+  - Safety: closest distance between robots and collision count.
+- The robots run in the Dashboard. Keep it **visible** (for example side by side with Route
+  Optimization): browsers put hidden tabs to sleep, which pauses the robots.
 - Only one browser tab drives the robots; other tabs of the dashboard wait on standby.
 
 ## Run locally

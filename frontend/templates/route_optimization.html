@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WarehouseX: live 3D digital twin of an autonomous warehouse with an 8-robot AMR fleet.">
+
+    <title>WarehouseX · Route Optimization</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<!-- =========================================================
+     Top bar
+     ========================================================= -->
+
+<header class="topbar">
+
+    <a class="brand" href="{{ url_for('home') }}" aria-label="WarehouseX home">
+        <span class="brand-mark" aria-hidden="true">X</span>
+        <span class="brand-text">
+            <b>WarehouseX</b>
+            <small>Autonomous Warehouse Digital Twin</small>
+        </span>
+    </a>
+
+    <nav class="topnav" aria-label="Pages">
+        <a href="{{ url_for('home') }}">Dashboard</a>
+        <a href="{{ url_for('route_optimization') }}" class="active" aria-current="page">Route Optimization</a>
+        <a href="{{ url_for('inventory') }}">Inventory</a>
+        <a href="{{ url_for('orders') }}">Orders</a>
+        <a href="{{ url_for('warehouse_map') }}">Warehouse Map</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <a href="{{ url_for('reports') }}">Reports</a>
+        <a href="{{ url_for('settings') }}">Settings</a>
+    </nav>
+
+    
+
+</header>
+
+
+<main class="app">
+
+    <!-- =====================================================
+         Route optimization
+         ===================================================== -->
+
+    <div id="live-status" class="live-banner stale" role="status">Waiting for the Dashboard…</div>
+
+    <section id="route-panel" class="route-panel" aria-labelledby="route-panel-title">
+
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Optimization engine</span>
+                <h2 id="route-panel-title">Route Optimization</h2>
+                <p>
+                    Each robot collects up to <b id="route-capacity">8</b> orders in one trip, visits the shelves
+                    in the shortest possible order and drops everything at one pack station.
+                    A genetic algorithm decides which robot takes which orders.
+                </p>
+            </div>
+        </div>
+
+        <div id="route-safety" class="route-safety" aria-live="polite"></div>
+
+        <div class="tabs" role="tablist" aria-label="Optimization views">
+            <button type="button" role="tab" class="tab active" aria-selected="true" aria-controls="tab-fleet" id="tab-btn-fleet">Fleet routes</button>
+            <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="tab-ga" id="tab-btn-ga">🧬 Genetic algorithm</button>
+            <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="tab-robot" id="tab-btn-robot">Robot calculation</button>
+        </div>
+
+
+        <!-- Fleet routes -->
+        <div class="tab-panel active" id="tab-fleet" role="tabpanel" aria-labelledby="tab-btn-fleet">
+
+            <h3 class="block-title">Run summary <small>since the Dashboard was opened</small></h3>
+            <div class="route-table-wrap run-summary-wrap">
+                <table class="run-summary">
+                    <thead>
+                        <tr>
+                            <th>AMR</th>
+                            <th>Trips</th>
+                            <th class="bar-col">Packs delivered</th>
+                            <th>Items</th>
+                            <th class="bar-col">Distance driven</th>
+                            <th>Metres per pack</th>
+                        </tr>
+                    </thead>
+                    <tbody id="run-summary-body"></tbody>
+                    <tfoot id="run-summary-foot"></tfoot>
+                </table>
+            </div>
+
+            <h3 class="block-title">Current or last trip <small>optimized route against the alternatives</small></h3>
+            <div class="route-table-wrap">
+                <table class="route-fleet">
+                    <thead>
+                        <tr>
+                            <th>AMR</th>
+                            <th>Trip</th>
+                            <th>Orders</th>
+                            <th>Optimized route</th>
+                            <th>Order entered</th>
+                            <th>Nearest next</th>
+                            <th>One trip each</th>
+                            <th>Saved</th>
+                            <th>Driven</th>
+                            <th>Delivered</th>
+                        </tr>
+                    </thead>
+                    <tbody id="route-fleet-body"></tbody>
+                    <tfoot id="route-fleet-foot"></tfoot>
+                </table>
+            </div>
+            <p class="table-hint">Click a robot to see its full calculation in “Robot calculation”.</p>
+        </div>
+
+
+        <!-- Genetic algorithm vs greedy -->
+        <div class="tab-panel" id="tab-ga" role="tabpanel" aria-labelledby="tab-btn-ga" hidden>
+            <div class="ga-box">
+
+                <div class="ga-head">
+                    <h3>Which robot gets which orders: genetic algorithm vs greedy</h3>
+                    <label class="ga-method">
+                        Use
+                        <select id="alloc-method">
+                            <option value="ga">Genetic algorithm (if shorter)</option>
+                            <option value="greedy">Greedy only</option>
+                        </select>
+                    </label>
+                </div>
+
+                <p class="route-method">
+                    Each time orders are handed out, two methods split them between the robots.
+                    <b>Greedy</b> takes the orders one by one and gives each to the robot where it adds
+                    the fewest metres. The <b>genetic algorithm</b> evolves a population of
+                    <span id="ga-population">60</span> complete allocations (one gene per order = its robot)
+                    with tournament selection, crossover, mutation (move or swap orders) and repair for
+                    trip capacity. Both answers are then measured the same exact way (Held-Karp route for
+                    every robot) and the shorter one is used.
+                </p>
+
+                <div id="ga-summary" class="ga-summary"></div>
+
+                <div class="ga-body">
+                    <figure class="ga-chart-wrap">
+                        <figcaption>Last decision: best allocation per generation</figcaption>
+                        <div id="ga-chart" class="ga-chart"></div>
+                    </figure>
+                    <div class="route-table-wrap ga-runs-wrap">
+                        <table class="ga-runs">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Orders</th>
+                                    <th>Robots</th>
+                                    <th>Greedy</th>
+                                    <th>Genetic</th>
+                                    <th>Saved</th>
+                                    <th>Generations</th>
+                                    <th>Used</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ga-runs"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Selected robot -->
+        <div class="tab-panel" id="tab-robot" role="tabpanel" aria-labelledby="tab-btn-robot" hidden>
+            <div id="route-detail" class="route-detail"></div>
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="footer">
+    <span><b>WarehouseX</b> · Route optimization</span>
+    <span>Genetic algorithm allocation · Held-Karp routes · Space-time A* · live from the Dashboard</span>
+</footer>
+
+
+<!-- Tabs -->
+<script>
+    (function () {
+        const tabs = Array.from(document.querySelectorAll(".tabs .tab"));
+        tabs.forEach(tab => tab.addEventListener("click", () => {
+            tabs.forEach(other => {
+                const on = other === tab;
+                other.classList.toggle("active", on);
+                other.setAttribute("aria-selected", String(on));
+                const panel = document.getElementById(other.getAttribute("aria-controls"));
+                panel.hidden = !on;
+                panel.classList.toggle("active", on);
+            });
+        }));
+    })();
+</script>
+
+<script type="module" src="{{ url_for('static', filename='js/route_optimization.js') }}"></script>
+
+</body>
+
+</html>

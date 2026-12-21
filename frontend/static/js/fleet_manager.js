@@ -196,7 +196,8 @@ export function createFleet({
             lastZ: mesh.position.z,
 
             odometer: 0,          // metres driven since the page opened
-            delivered: 0,         // orders delivered since the page opened
+            delivered: 0,         // orders (packs) delivered since the page opened
+            items: 0,             // items in them (order quantities)
             trips: 0,
             lastCalc: null        // route calculation of the last finished trip
         };
@@ -208,7 +209,6 @@ export function createFleet({
     let queueCount = 0;
     let dispatching = false;
     let driving = false;
-    let dispatchTimer = null;
     let uiTimer = 0;
     let calcTimer = 0;
     const placedBoxes = [];
@@ -1089,6 +1089,7 @@ export function createFleet({
                 const failed = results.filter(r => r.status === "rejected").length;
                 const n = mission.stops.length;
                 robot.delivered += n;
+                robot.items += mission.stops.reduce((sum, stop) => sum + (Number(stop.order.quantity) || 1), 0);
                 robot.trips++;
                 if (mission.calc) {
                     robot.lastCalc = { ...mission.calc, driven: robot.odometer - mission.startOdometer, done: true };
@@ -1181,9 +1182,25 @@ export function createFleet({
             a.id - b.id);
     }
 
+    // Dispatching runs on the fleet's own clock (update), not on browser
+    // timers: a hidden tab slows timers down to once a minute, but the
+    // fleet keeps updating there (see scene.js)
+    let dispatchAt = 0;
+    let nextPoll = 0;
+
     function requestDispatch(delay = 200) {
-        clearTimeout(dispatchTimer);
-        dispatchTimer = setTimeout(dispatch, delay);
+        dispatchAt = clock + delay / 1000;
+    }
+
+    function dispatchOnClock() {
+        if (clock >= nextPoll) {
+            nextPoll = clock + POLL_MS / 1000;
+            if (dispatchAt === null || dispatchAt > clock) dispatchAt = clock;
+        }
+        if (dispatchAt !== null && clock >= dispatchAt) {
+            dispatchAt = null;
+            dispatch();
+        }
     }
 
     // Exact extra metres of a trip for its new orders: Held-Karp
@@ -1247,7 +1264,14 @@ export function createFleet({
             penalty: normal.map(order => 5000 + 1000 * (PRIORITY_RANK[order.priority] || 1)),
             walk,
             dropMetres: cell => walk(cell, nearestDrop(cell))
-        }, seed, { yield: () => new Promise(resolve => setTimeout(resolve, 0)) });
+        }, seed, {
+            // A message is not slowed down in a hidden tab (timers are)
+            yield: () => new Promise(resolve => {
+                const pause = new MessageChannel();
+                pause.port1.onmessage = () => resolve();
+                pause.port2.postMessage(0);
+            })
+        });
 
         // Trips as the genetic algorithm wants them
         const gaTrips = trips.map(trip => ({ ...trip, stops: [...trip.stops], orders: [...trip.orders] }));
@@ -1640,7 +1664,15 @@ export function createFleet({
         manualStatus: document.getElementById("manual-control-status"),
         stop: document.getElementById("stop"),
         emergency: document.getElementById("emergency-stop"),
-        reset: document.getElementById("reset-robot")
+        reset: document.getElementById("reset-robot"),
+        batteryBar: document.getElementById("robot-battery-bar"),
+        kpiActive: document.getElementById("kpi-active"),
+        kpiActiveNote: document.getElementById("kpi-active-note"),
+        kpiDelivered: document.getElementById("kpi-delivered"),
+        kpiSaved: document.getElementById("kpi-saved"),
+        kpiSavedNote: document.getElementById("kpi-saved-note"),
+        kpiSafety: document.getElementById("kpi-safety"),
+        kpiSafetyNote: document.getElementById("kpi-safety-note")
     };
 
     const driveButtons = {
@@ -1681,6 +1713,43 @@ export function createFleet({
         return [robot.status, robot.task];
     }
 
+    // Numbers strip at the top of the page
+    function renderKpis() {
+
+        if (!ui.kpiActive) return;
+
+        const working = fleet.filter(r => r.mission || r.path || r.state === "charging").length;
+        ui.kpiActive.textContent = `${working} / ${fleet.length}`;
+        if (ui.kpiActiveNote) ui.kpiActiveNote.textContent = emergency ? "emergency stop" : "robots on the move";
+
+        if (ui.kpiDelivered) ui.kpiDelivered.textContent = String(fleet.reduce((n, r) => n + r.delivered, 0));
+
+        // Current or last trip of every robot vs one trip per order
+        let optimized = 0, separate = 0;
+        fleet.forEach(robot => {
+            const calc = robot.mission?.calc || robot.lastCalc;
+            if (calc) { optimized += calc.optimized; separate += calc.separate; }
+        });
+        if (ui.kpiSaved) ui.kpiSaved.textContent = separate > 0 ? `${Math.round(100 * (separate - optimized) / separate)}%` : "–";
+        if (ui.kpiSavedNote) {
+            const ga = allocation.greedyTotal > 0
+                ? ` · GA ${Math.round(100 * (allocation.greedyTotal - allocation.gaTotal) / allocation.greedyTotal)}% vs greedy` : "";
+            ui.kpiSavedNote.textContent = separate > 0
+                ? `${Math.round(separate - optimized).toLocaleString()} m less driving${ga}`
+                : "vs one trip per order";
+        }
+
+        if (ui.kpiSafety) {
+            ui.kpiSafety.textContent = `${safety.collisions} collision${safety.collisions === 1 ? "" : "s"}`;
+            ui.kpiSafety.dataset.ok = String(safety.collisions === 0);
+        }
+        if (ui.kpiSafetyNote) {
+            ui.kpiSafetyNote.textContent = Number.isFinite(safety.closest)
+                ? `closest robots ever: ${safety.closest.toFixed(1)} m`
+                : "closest robots: –";
+        }
+    }
+
     function renderDashboard() {
 
         fleet.forEach((robot, i) => {
@@ -1700,14 +1769,23 @@ export function createFleet({
             ui.title.textContent = robot.name;
             ui.title.style.borderColor = robot.css;
         }
-        if (ui.status) ui.status.textContent = status;
+        if (ui.status) {
+            ui.status.textContent = status;
+            ui.status.dataset.tone = emergency ? "danger"
+                : /Idle|Standby|Charged/.test(status) ? "idle"
+                : /Waiting|Giving Way|Charging|Returning/.test(status) ? "warn" : "busy";
+        }
         if (ui.name) ui.name.textContent = robot.name;
         if (ui.battery) ui.battery.textContent = `${Math.round(robot.battery)}%`;
+        if (ui.batteryBar) {
+            ui.batteryBar.style.width = `${Math.round(robot.battery)}%`;
+            ui.batteryBar.dataset.low = String(robot.battery < LOW_BATTERY);
+        }
         if (ui.speed) ui.speed.textContent = `${robot.speed.toFixed(1)} m/s`;
         if (ui.task) ui.task.textContent = task;
-        if (ui.queue) ui.queue.textContent = driving
-            ? `${queueCount} waiting`
-            : "Robots are being driven in another tab";
+        if (ui.queue) ui.queue.textContent = driving ? String(queueCount) : "Standby";
+
+        renderKpis();
 
         const manualActive = robot.mode === "manual" && !emergency;
 
@@ -1768,22 +1846,16 @@ export function createFleet({
 
 
     // -------------------------------------------------
-    // Route optimization panel (below the 3D view)
+    // Live data for the Route Optimization page
     // -------------------------------------------------
+    // The robots run in this tab. Every half second a snapshot of the
+    // route calculations, the genetic algorithm decisions and safety
+    // goes to the Route Optimization page (other tabs) over a
+    // BroadcastChannel, and into localStorage for a page opened later.
 
-    const routePanel = {
-        safety: document.getElementById("route-safety"),
-        body: document.getElementById("route-fleet-body"),
-        foot: document.getElementById("route-fleet-foot"),
-        detail: document.getElementById("route-detail"),
-        capacity: document.getElementById("route-capacity")
-    };
-
-    const esc = text => String(text ?? "").replace(/[&<>"']/g, ch =>
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
-    const m0 = metres => Number.isFinite(metres) ? `${Math.round(metres).toLocaleString()} m` : "–";
-    const m1 = metres => Number.isFinite(metres) ? `${metres.toFixed(1)} m` : "–";
-    const pct = (part, whole) => whole > 0 ? Math.round(100 * part / whole) : 0;
+    const ROUTES_KEY = "warehousex-routes";
+    const routeChannel = "BroadcastChannel" in window ? new BroadcastChannel(ROUTES_KEY) : null;
+    let publishCount = 0;
 
     function tripView(robot) {
         const mission = robot.mission;
@@ -1805,239 +1877,74 @@ export function createFleet({
         return null;
     }
 
-    function methodText(calc) {
-        const n = calc.stops;
-        if (calc.method === "held-karp" && calc.scope === "all") {
-            return `<b>Held-Karp dynamic programming</b> — ${n} stops can be visited in ` +
-                `${n}! = <b>${calc.possible.toLocaleString()}</b> different orders. Instead of trying each one, ` +
-                `it builds the shortest route to every subset of stops ending at every stop ` +
-                `(${calc.states.toLocaleString()} sub-routes, ${calc.ms.toFixed(1)} ms) and keeps the best. ` +
-                `Result: the <b>guaranteed shortest</b> route.`;
-        }
-        if (calc.method === "held-karp") {
-            return `<b>Re-planned mid-trip</b> — new orders joined while the robot was working, so the ` +
-                `${calc.scope} stops not yet started were re-ordered exactly with Held-Karp ` +
-                `(${calc.states.toLocaleString()} sub-routes, ${calc.ms.toFixed(1)} ms). Shelves already visited keep their place.`;
-        }
-        if (calc.method === "insertion-2opt") {
-            return `<b>Cheapest insertion + 2-opt</b> — more than ${EXACT_STOPS} stops, so a fast near-optimal method is used.`;
-        }
-        return "Single stop: nothing to order.";
-    }
-
-    function renderRoutePanel() {
-
-        if (!routePanel.body) return;
-
-        renderGaPanel();
-
-        if (routePanel.capacity) routePanel.capacity.textContent = String(capacity);
-
-        // Safety line
-        if (routePanel.safety) {
-            const closest = Number.isFinite(safety.closest) ? safety.closest : null;
-            const ok = safety.collisions === 0;
-            routePanel.safety.innerHTML =
-                `<span class="route-safety-badge ${ok ? "ok" : "bad"}">${ok ? "✔ 0 collisions" : `✖ ${safety.collisions} collision${safety.collisions > 1 ? "s" : ""}`}</span>` +
-                `<span>Closest two robots right now: <b>${m1(safety.now)}</b></span>` +
-                `<span>Closest ever: <b>${closest ? m1(closest) : "–"}</b>${closest ? ` (${esc(safety.closestPair)})` : ""}</span>` +
-                `<span>Planner keeps <b>${SEPARATION} m</b> apart · safety stop below <b>${SAFE_DISTANCE} m</b> ` +
-                `(${safety.closeEvents} time${safety.closeEvents === 1 ? "" : "s"}) · bodies touch below <b>${(2 * ROBOT_RADIUS).toFixed(1)} m</b></span>`;
-        }
-
-        // Fleet table
-        const totals = { orders: 0, optimized: 0, entered: 0, nearest: 0, separate: 0, driven: 0, delivered: 0 };
-
-        routePanel.body.innerHTML = fleet.map((robot, i) => {
-
-            const view = tripView(robot);
-            totals.delivered += robot.delivered;
-            const selectedCls = i === selected ? " selected" : "";
-            const name = `<td><span class="route-dot" style="background:${robot.css}"></span>${esc(robot.name)}</td>`;
-
-            if (!view) {
-                return `<tr data-robot="${i}" class="${selectedCls}">${name}<td class="muted">${esc(robot.status)}</td>` +
-                    `<td colspan="7" class="muted">No trip yet</td><td>${robot.delivered}</td></tr>`;
+    function routeSnapshot() {
+        return {
+            time: Date.now(),
+            capacity,
+            limits: {
+                separation: SEPARATION,
+                safeDistance: SAFE_DISTANCE,
+                touch: 2 * ROBOT_RADIUS,
+                exactStops: EXACT_STOPS
+            },
+            safety: {
+                now: safety.now,
+                closest: safety.closest,
+                closestPair: safety.closestPair,
+                closeEvents: safety.closeEvents,
+                collisions: safety.collisions
+            },
+            robots: fleet.map(robot => ({
+                name: robot.name,
+                css: robot.css,
+                status: liveStatus(robot)[0],
+                delivered: robot.delivered,
+                items: robot.items,
+                trips: robot.trips,
+                odometer: robot.odometer,
+                carrying: robot.mission ? robot.mission.index : 0,
+                onTrip: robot.mission ? robot.mission.stops.length : 0,
+                view: tripView(robot)
+            })),
+            allocation: {
+                method: allocation.method,
+                population: GA_DEFAULTS.population,
+                decisions: allocation.decisions,
+                greedyTotal: allocation.greedyTotal,
+                gaTotal: allocation.gaTotal,
+                runs: allocation.runs
             }
-
-            const c = view.calc;
-            totals.orders += c.stops;
-            totals.optimized += c.optimized;
-            totals.entered += c.entered;
-            totals.nearest += c.nearest;
-            totals.separate += c.separate;
-            totals.driven += view.driven;
-
-            const saved = c.separate - c.optimized;
-
-            return `<tr data-robot="${i}" class="${selectedCls}">${name}` +
-                `<td>${esc(view.state)}</td>` +
-                `<td>${c.stops}</td>` +
-                `<td class="best">${m0(c.optimized)}</td>` +
-                `<td>${m0(c.entered)}</td>` +
-                `<td>${m0(c.nearest)}</td>` +
-                `<td>${m0(c.separate)}</td>` +
-                `<td class="saved">${m0(saved)} <small>(${pct(saved, c.separate)}%)</small></td>` +
-                `<td>${m0(view.driven)}</td>` +
-                `<td>${robot.delivered}</td></tr>`;
-        }).join("");
-
-        if (routePanel.foot) {
-            const saved = totals.separate - totals.optimized;
-            routePanel.foot.innerHTML = totals.orders
-                ? `<tr><td>Fleet</td><td></td><td>${totals.orders}</td><td class="best">${m0(totals.optimized)}</td>` +
-                  `<td>${m0(totals.entered)}</td><td>${m0(totals.nearest)}</td><td>${m0(totals.separate)}</td>` +
-                  `<td class="saved">${m0(saved)} <small>(${pct(saved, totals.separate)}%)</small></td>` +
-                  `<td>${m0(totals.driven)}</td><td>${totals.delivered}</td></tr>`
-                : "";
-        }
-
-        // Selected robot: full calculation
-        if (!routePanel.detail) return;
-
-        const robot = fleet[selected];
-        const view = tripView(robot);
-
-        if (!view) {
-            routePanel.detail.innerHTML =
-                `<h3><span class="route-dot" style="background:${robot.css}"></span>${esc(robot.name)}</h3>` +
-                `<p class="muted">No trip yet. Click another robot in the table, or give ${esc(robot.name)} some orders.</p>`;
-            return;
-        }
-
-        const c = view.calc;
-        const bars = [
-            ["Optimized route (used)", c.optimized, true],
-            ["Nearest shelf next (greedy)", c.nearest, false],
-            ["In the order entered", c.entered, false],
-            ["One trip per order", c.separate, false]
-        ];
-        const longest = Math.max(...bars.map(b => b[1]));
-
-        const legRows = c.legs.map((leg, k) => {
-            const done = view.live ? (leg.pack ? false : k < view.picked) : true;
-            return `<tr class="${done ? "done" : ""}${view.live && k === view.picked ? " current" : ""}">` +
-                `<td>${k + 1}</td><td>${esc(leg.from)}</td><td>${esc(leg.to)}</td>` +
-                `<td>${leg.pack ? "Drop all totes" : `${esc(leg.item)} <small>${esc(leg.order)}</small>`}</td>` +
-                `<td>${m1(leg.metres)}</td><td>${m1(leg.total)}</td>` +
-                `<td>${done ? "✓" : view.live && k === view.picked ? "▶" : ""}</td></tr>`;
-        }).join("");
-
-        routePanel.detail.innerHTML =
-            `<h3><span class="route-dot" style="background:${robot.css}"></span>${esc(robot.name)} · ` +
-            `${view.live ? "current trip" : "last trip"} · ${c.stops} order${c.stops > 1 ? "s" : ""} from ${esc(c.startName)}</h3>` +
-
-            `<p class="route-method">${methodText(c)}</p>` +
-
-            `<div class="route-compare">` + bars.map(([label, metres, best]) =>
-                `<div class="route-bar-row"><span class="route-bar-label">${label}</span>` +
-                `<span class="route-bar-track"><span class="route-bar${best ? " best" : ""}" ` +
-                `style="width:${(100 * metres / longest).toFixed(1)}%;${best ? `background:${robot.css}` : ""}"></span></span>` +
-                `<span class="route-bar-value">${m0(metres)}${best ? "" : ` <small>+${pct(metres - c.optimized, c.optimized)}%</small>`}</span></div>`
-            ).join("") + `</div>` +
-
-            `<p class="route-formula">Saving = one trip per order − optimized = ${m0(c.separate)} − ${m0(c.optimized)} = ` +
-            `<b>${m0(c.separate - c.optimized)}</b> (${pct(c.separate - c.optimized, c.separate)}% less driving). ` +
-            `Versus driving in the order entered (${esc(c.enteredOrder.join(" → "))}): ` +
-            `<b>${m0(c.entered - c.optimized)}</b> shorter.</p>` +
-
-            `<p class="route-formula">Planned ${m0(c.optimized)} · driven ${view.live ? "so far" : ""} <b>${m0(view.driven)}</b>` +
-            `${view.live ? "" : ` (difference ${view.driven >= c.optimized ? "+" : "−"}${m0(Math.abs(view.driven - c.optimized))}: giving way to other robots and the free pack-station spot it used)`}. ` +
-            `Distances are walking metres on the 0.5 m floor grid around the racks, not straight lines.</p>` +
-
-            `<table class="route-legs"><thead><tr><th>#</th><th>From</th><th>To</th><th>Item</th>` +
-            `<th>Leg</th><th>Total</th><th></th></tr></thead><tbody>${legRows}</tbody></table>`;
+        };
     }
 
-    // Genetic algorithm vs greedy
-    const gaPanel = {
-        method: document.getElementById("alloc-method"),
-        population: document.getElementById("ga-population"),
-        summary: document.getElementById("ga-summary"),
-        chart: document.getElementById("ga-chart"),
-        runs: document.getElementById("ga-runs")
-    };
-
-    if (gaPanel.method) {
-        gaPanel.method.value = allocation.method;
-        gaPanel.method.addEventListener("change", () => {
-            allocation.method = gaPanel.method.value === "greedy" ? "greedy" : "ga";
-            localStorage.setItem(ALLOC_KEY, allocation.method);
-        });
-    }
-    if (gaPanel.population) gaPanel.population.textContent = String(GA_DEFAULTS.population);
-
-    function convergenceChart(run) {
-
-        const W = 560, H = 210, L = 58, R = 110, TOP = 14, B = 34;
-        const values = run.history;
-        const top = Math.max(run.greedyEstimate, ...values);
-        const bottom = Math.min(...values);
-        const pad = Math.max(1, (top - bottom) * 0.15);
-        const y0 = bottom - pad, y1 = top + pad;
-        const x = g => L + (W - L - R) * (values.length > 1 ? g / (values.length - 1) : 0);
-        const y = v => TOP + (H - TOP - B) * (1 - (v - y0) / (y1 - y0));
-        const points = values.map((v, g) => `${x(g).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-        const last = values[values.length - 1];
-        const ticks = [y0 + pad, (y0 + y1) / 2, y1 - pad];
-
-        return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Best allocation metres per generation: ` +
-            `from ${Math.round(values[0])} m to ${Math.round(last)} m over ${values.length - 1} generations; greedy ${Math.round(run.greedyEstimate)} m">` +
-            ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="ga-grid"/>` +
-                `<text x="${L - 8}" y="${y(v) + 4}" class="ga-axis" text-anchor="end">${Math.round(v)} m</text>`).join("") +
-            `<line x1="${L}" x2="${W - R}" y1="${y(run.greedyEstimate)}" y2="${y(run.greedyEstimate)}" class="ga-greedy"/>` +
-            `<text x="${W - R + 8}" y="${y(run.greedyEstimate) + 4}" class="ga-label">Greedy ${Math.round(run.greedyEstimate)} m</text>` +
-            `<polyline points="${points}" class="ga-line"/>` +
-            `<circle cx="${x(values.length - 1)}" cy="${y(last)}" r="4" class="ga-dot"/>` +
-            `<text x="${W - R + 8}" y="${y(last) + (Math.abs(y(last) - y(run.greedyEstimate)) < 14 ? 16 : 4)}" class="ga-label strong">GA ${Math.round(last)} m</text>` +
-            `<text x="${L}" y="${H - 10}" class="ga-axis">generation 0</text>` +
-            `<text x="${W - R}" y="${H - 10}" class="ga-axis" text-anchor="end">${values.length - 1}</text>` +
-            `</svg>`;
-    }
-
-    function renderGaPanel() {
-
-        if (!gaPanel.summary) return;
-
-        const a = allocation;
-        const saved = a.greedyTotal - a.gaTotal;
-        const last = a.runs[0];
-
-        gaPanel.summary.innerHTML = [
-            ["Decisions compared", a.decisions],
-            ["Fleet metres · greedy", m0(a.greedyTotal)],
-            ["Fleet metres · genetic", m0(a.gaTotal)],
-            ["Genetic saves", a.decisions ? `${m0(saved)} (${pct(saved, a.greedyTotal)}%)` : "–"],
-            ["Last run", last ? `${last.generations} generations · ${last.evaluations.toLocaleString()} allocations tried · ${Math.round(last.ms)} ms` : "waiting for orders"]
-        ].map(([label, value]) => `<div class="ga-stat"><span>${label}</span><b>${value}</b></div>`).join("");
-
-        if (gaPanel.chart) {
-            gaPanel.chart.innerHTML = last
-                ? convergenceChart(last) +
-                  `<p class="ga-note">Line: shortest allocation found so far (quick route estimate inside the algorithm). ` +
-                  `The table measures both final answers exactly.</p>`
-                : `<p class="muted">The chart appears when at least 2 orders can go to 2 or more robots.</p>`;
-        }
-
-        if (gaPanel.runs) {
-            gaPanel.runs.innerHTML = a.runs.length
-                ? a.runs.map(run => {
-                    const d = run.greedy - run.ga;
-                    return `<tr title="Greedy: ${esc(run.greedySplit)} | Genetic: ${esc(run.gaSplit)}">` +
-                        `<td>${esc(run.time)}</td><td>${run.orders}</td><td>${run.robots}</td>` +
-                        `<td>${m0(run.greedy)}</td><td class="best">${m0(run.ga)}</td>` +
-                        `<td class="${d > 0.5 ? "saved" : ""}">${run.comparable ? `${m0(d)} <small>(${pct(d, run.greedy)}%)</small>` : "<small>more orders placed</small>"}</td>` +
-                        `<td>${run.generations} <small>${Math.round(run.ms)} ms</small></td>` +
-                        `<td><span class="ga-used ${run.used}">${run.used === "ga" ? "Genetic" : "Greedy"}</span></td></tr>`;
-                }).join("")
-                : `<tr><td colspan="8" class="muted">No decision yet</td></tr>`;
+    function publishRoutes() {
+        if (!driving) return;
+        const snapshot = routeSnapshot();
+        routeChannel?.postMessage({ type: "snapshot", snapshot });
+        // A page opened later starts from the last snapshot
+        if (publishCount++ % 4 === 0) {
+            try { localStorage.setItem(ROUTES_KEY, JSON.stringify(snapshot)); } catch { /* storage full or blocked */ }
         }
     }
 
-    routePanel.body?.addEventListener("click", event => {
-        const row = event.target.closest("tr[data-robot]");
-        if (row) { selectRobot(Number(row.dataset.robot)); renderRoutePanel(); }
+    function setAllocationMethod(method) {
+        allocation.method = method === "greedy" ? "greedy" : "ga";
+        localStorage.setItem(ALLOC_KEY, allocation.method);
+    }
+
+    // The Route Optimization page asks for data, or switches between
+    // the genetic algorithm and greedy
+    // Also follow a switch saved by another tab
+    window.addEventListener("storage", event => {
+        if (event.key === ALLOC_KEY && event.newValue) allocation.method = event.newValue === "greedy" ? "greedy" : "ga";
     });
+
+    if (routeChannel) {
+        routeChannel.onmessage = event => {
+            if (event.data?.type === "hello") publishRoutes();
+            if (event.data?.type === "method") { setAllocationMethod(event.data.method); publishRoutes(); }
+        };
+    }
 
 
     // -------------------------------------------------
@@ -2167,7 +2074,10 @@ export function createFleet({
             robot.odometer += travelled;
         }
 
-        if (driving) checkSeparation();
+        if (driving) {
+            checkSeparation();
+            dispatchOnClock();
+        }
 
         uiTimer += dt;
         if (uiTimer > 0.15) {
@@ -2178,7 +2088,7 @@ export function createFleet({
         calcTimer += dt;
         if (calcTimer > 0.5) {
             calcTimer = 0;
-            renderRoutePanel();
+            publishRoutes();
         }
     }
 
@@ -2214,8 +2124,6 @@ export function createFleet({
     }
 
     renderDashboard();
-    renderRoutePanel();
-    setInterval(() => requestDispatch(0), POLL_MS);
 
     // For debugging and tests
     window.warehouseFleet = {

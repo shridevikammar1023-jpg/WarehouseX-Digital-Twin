@@ -4,494 +4,259 @@
 <head>
 
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WarehouseX: live 3D digital twin of an autonomous warehouse with an 8-robot AMR fleet.">
 
     <title>WarehouseX</title>
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
 </head>
 
 <body>
 
-<header>
+<!-- =========================================================
+     Top bar
+     ========================================================= -->
 
-    <h1>WarehouseX</h1>
+<header class="topbar">
 
-    <p>Autonomous Warehouse Digital Twin</p>
+    <a class="brand" href="{{ url_for('home') }}" aria-label="WarehouseX home">
+        <span class="brand-mark" aria-hidden="true">X</span>
+        <span class="brand-text">
+            <b>WarehouseX</b>
+            <small>Autonomous Warehouse Digital Twin</small>
+        </span>
+    </a>
+
+    <nav class="topnav" aria-label="Pages">
+        <a href="{{ url_for('home') }}" class="active" aria-current="page">Dashboard</a>
+        <a href="{{ url_for('route_optimization') }}" target="warehousex-routes" id="open-routes" title="Opens in its own window: keep it next to this one so the robots keep running">Route Optimization ↗</a>
+        <a href="{{ url_for('inventory') }}">Inventory</a>
+        <a href="{{ url_for('orders') }}">Orders</a>
+        <a href="{{ url_for('warehouse_map') }}">Warehouse Map</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <a href="{{ url_for('reports') }}">Reports</a>
+        <a href="{{ url_for('settings') }}">Settings</a>
+    </nav>
+
+    <span class="live-pill"><span class="live-dot" aria-hidden="true"></span>Live</span>
 
 </header>
 
 
-<main>
+<main class="app">
 
-    <div class="viewer">
+    <!-- =====================================================
+         Key numbers
+         ===================================================== -->
 
-        <!-- ========================= -->
-        <!-- 3D Warehouse Scene -->
-        <!-- ========================= -->
+    <section class="kpis" aria-label="Fleet at a glance">
 
-        <div id="scene-container">
-
-            3D Warehouse will appear here...
-
+        <div class="kpi">
+            <span class="kpi-label">Robots working</span>
+            <b id="kpi-active">–</b>
+            <small id="kpi-active-note">of the fleet</small>
         </div>
 
-
-        <!-- ========================= -->
-        <!-- Robot Dashboard -->
-        <!-- ========================= -->
-
-        <div class="dashboard">
-
-            <h2>Robot Fleet</h2>
-
-            <hr>
-
-
-            <!-- Fleet list: click a robot (here or in 3D) to select it -->
-
-            <div
-                id="fleet-list"
-                class="fleet-list"
-                aria-label="Robots"
-            ></div>
-
-            <p class="drive-hint">
-                Order Queue : <span id="robot-queue">–</span>
-            </p>
-
-            <hr>
-
-
-            <!-- Selected Robot -->
-
-            <h3
-                id="selected-robot-title"
-                class="selected-robot-title"
-            >
-                AMR-01
-            </h3>
-
-            <p>
-                <b>Status :</b>
-
-                <span id="robot-status">
-                    Waiting...
-                </span>
-            </p>
-
-
-            <p>
-                <b>Robot :</b>
-
-                <span id="robot-name">
-                    AMR-01
-                </span>
-            </p>
-
-
-            <p>
-                <b>Battery :</b>
-
-                <span id="robot-battery">
-                    100%
-                </span>
-            </p>
-
-
-            <p>
-                <b>Speed :</b>
-
-                <span id="robot-speed">
-                    0 m/s
-                </span>
-            </p>
-
-
-            <p>
-                <b>Current Task :</b>
-
-                <span id="robot-task">
-                    None
-                </span>
-            </p>
-
-
-            <p class="drive-hint">
-                Mode applies to the selected robot. Manual: hold a
-                button to drive, or use W A S D / arrow keys,
-                Q E to rotate, Space to stop.
-            </p>
-
-
-            <hr>
-
-
-            <!-- ========================= -->
-            <!-- Operating Mode -->
-            <!-- ========================= -->
-
-            <div class="compact-control-section">
-
-                <h3>Operating Mode</h3>
-
-                <div class="compact-mode-selector">
-
-                    <label
-                        for="auto-mode"
-                        class="compact-mode-option active"
-                        id="auto-mode-label"
-                    >
-
-                        <input
-                            type="radio"
-                            name="robot-mode"
-                            id="auto-mode"
-                            checked
-                        >
-
-                        <span>⚙</span>
-
-                        Automatic
-
-                    </label>
-
-
-                    <label
-                        for="manual-mode"
-                        class="compact-mode-option"
-                        id="manual-mode-label"
-                    >
-
-                        <input
-                            type="radio"
-                            name="robot-mode"
-                            id="manual-mode"
-                        >
-
-                        <span>🎮</span>
-
-                        Manual
-
-                    </label>
-
-                </div>
-
-            </div>
-
-
-            <!-- ========================= -->
-            <!-- Compact Manual Controls -->
-            <!-- ========================= -->
-
-            <div class="compact-control-section">
-
-                <div class="compact-control-heading">
-
-                    <h3>Manual Control</h3>
-
-                    <span
-                        id="manual-control-status"
-                        class="manual-control-status"
-                    >
-                        🔒 Locked
-                    </span>
-
-                </div>
-
-
-                <div class="compact-control-grid">
-
-                    <button
-                        type="button"
-                        id="forward"
-                        class="compact-control-button forward"
-                        title="Move Forward"
-                        disabled
-                    >
-                        ▲
-                    </button>
-
-
-                    <button
-                        type="button"
-                        id="left"
-                        class="compact-control-button left"
-                        title="Move Left"
-                        disabled
-                    >
-                        ◀
-                    </button>
-
-
-                    <button
-                        type="button"
-                        id="stop"
-                        class="compact-control-button stop"
-                        title="Stop Robot"
-                        disabled
-                    >
-                        ■
-                    </button>
-
-
-                    <button
-                        type="button"
-                        id="right"
-                        class="compact-control-button right"
-                        title="Move Right"
-                        disabled
-                    >
-                        ▶
-                    </button>
-
-
-                    <button
-                        type="button"
-                        id="backward"
-                        class="compact-control-button backward"
-                        title="Move Backward"
-                        disabled
-                    >
-                        ▼
-                    </button>
-
-
-                    <button
-                        type="button"
-                        id="rotate-left"
-                        class="compact-control-button rotate-left"
-                        title="Rotate Left"
-                        disabled
-                    >
-                        ↺
-                    </button>
-
-
-                    <button
-                        type="button"
-                        id="rotate-right"
-                        class="compact-control-button rotate-right"
-                        title="Rotate Right"
-                        disabled
-                    >
-                        ↻
-                    </button>
-
-                </div>
-
-
-                <div class="compact-emergency-row">
-
-                    <button
-                        type="button"
-                        id="emergency-stop"
-                        class="compact-emergency-button"
-                    >
-                        Emergency Stop (All)
-                    </button>
-
-
-                    <button
-                        type="button"
-                        id="reset-robot"
-                        class="compact-reset-button"
-                    >
-                        Reset Fleet
-                    </button>
-
-                </div>
-
-            </div>
-
-
-            <hr>
-
-
-            <!-- ========================= -->
-            <!-- Dashboard Menu -->
-            <!-- ========================= -->
-
-            <a
-                href="#route-panel"
-                class="dashboard-link"
-            >
-
-                📐 Route Calculations ↓
-
-            </a>
-
-
-            <a
-                href="{{ url_for('inventory') }}"
-                class="dashboard-link"
-            >
-
-                📦 Inventory Dashboard
-
-            </a>
-
-
-            <a
-                href="{{ url_for('orders') }}"
-                class="dashboard-link"
-            >
-
-                📋 Orders Dashboard
-
-            </a>
-
-
-            <a
-                href="{{ url_for('warehouse_map') }}"
-                class="dashboard-link"
-            >
-
-                🗺 Warehouse Map
-
-            </a>
-
-
-            <a
-                href="{{ url_for('analytics') }}"
-                class="dashboard-link"
-            >
-
-                📈 Analytics
-
-            </a>
-
-
-            <a
-                href="{{ url_for('reports') }}"
-                class="dashboard-link"
-            >
-
-                📑 Reports
-
-            </a>
-
-
-            <a
-                href="{{ url_for('settings') }}"
-                class="dashboard-link"
-            >
-
-                ⚙ Settings
-
-            </a>
-
+        <div class="kpi">
+            <span class="kpi-label">Orders waiting</span>
+            <b id="robot-queue">–</b>
+            <small>in the queue</small>
         </div>
 
-    </div>
-
-
-    <!-- ========================= -->
-    <!-- Route Optimization: the calculation behind every trip -->
-    <!-- ========================= -->
-
-    <section id="route-panel" class="route-panel" aria-labelledby="route-panel-title">
-
-        <div class="route-panel-head">
-            <h2 id="route-panel-title">📐 Route Optimization</h2>
-            <p>
-                Each robot collects up to <b id="route-capacity">8</b> orders in one trip, visits the shelves
-                in the shortest possible order and drops everything at one pack station.
-                Click a robot to see its calculation.
-            </p>
+        <div class="kpi">
+            <span class="kpi-label">Delivered</span>
+            <b id="kpi-delivered">0</b>
+            <small>orders this session</small>
         </div>
 
-        <div id="route-safety" class="route-safety" aria-live="polite"></div>
-
-        <div class="ga-box">
-
-            <div class="ga-head">
-                <h3>🧬 Which robot gets which orders: genetic algorithm vs greedy</h3>
-                <label class="ga-method">
-                    Use
-                    <select id="alloc-method">
-                        <option value="ga">Genetic algorithm (if shorter)</option>
-                        <option value="greedy">Greedy only</option>
-                    </select>
-                </label>
-            </div>
-
-            <p class="route-method">
-                Each time orders are handed out, two methods split them between the robots.
-                <b>Greedy</b> takes the orders one by one and gives each to the robot where it adds
-                the fewest metres. The <b>genetic algorithm</b> evolves a population of
-                <span id="ga-population">60</span> complete allocations (one gene per order = its robot)
-                with tournament selection, crossover, mutation (move or swap orders) and repair for
-                trip capacity. Both answers are then measured the same exact way (Held-Karp route for
-                every robot) and the shorter one is used.
-            </p>
-
-            <div id="ga-summary" class="ga-summary"></div>
-
-            <div class="ga-body">
-                <figure class="ga-chart-wrap">
-                    <figcaption>Last decision: best allocation per generation</figcaption>
-                    <div id="ga-chart" class="ga-chart"></div>
-                </figure>
-                <div class="route-table-wrap ga-runs-wrap">
-                    <table class="ga-runs">
-                        <thead>
-                            <tr>
-                                <th>Time</th>
-                                <th>Orders</th>
-                                <th>Robots</th>
-                                <th>Greedy</th>
-                                <th>Genetic</th>
-                                <th>Saved</th>
-                                <th>Generations</th>
-                                <th>Used</th>
-                            </tr>
-                        </thead>
-                        <tbody id="ga-runs"></tbody>
-                    </table>
-                </div>
-            </div>
-
+        <div class="kpi">
+            <span class="kpi-label">Distance saved</span>
+            <b id="kpi-saved">–</b>
+            <small id="kpi-saved-note">vs one trip per order</small>
         </div>
 
-        <div class="route-table-wrap">
-            <table class="route-fleet">
-                <thead>
-                    <tr>
-                        <th>AMR</th>
-                        <th>Trip</th>
-                        <th>Orders</th>
-                        <th>Optimized route</th>
-                        <th>Order entered</th>
-                        <th>Nearest next</th>
-                        <th>One trip each</th>
-                        <th>Saved</th>
-                        <th>Driven</th>
-                        <th>Delivered</th>
-                    </tr>
-                </thead>
-                <tbody id="route-fleet-body"></tbody>
-                <tfoot id="route-fleet-foot"></tfoot>
-            </table>
+        <div class="kpi">
+            <span class="kpi-label">Safety</span>
+            <b id="kpi-safety">0 collisions</b>
+            <small id="kpi-safety-note">closest robots: –</small>
         </div>
-
-        <div id="route-detail" class="route-detail"></div>
 
     </section>
+
+
+    <!-- =====================================================
+         3D view + robot panel
+         ===================================================== -->
+
+    <section class="workspace">
+
+        <div class="viewer-card" id="viewer-card">
+
+            <div id="scene-container">
+                <div class="scene-loading">
+                    <span class="spinner" aria-hidden="true"></span>
+                    Loading the 3D warehouse…
+                </div>
+            </div>
+
+            <div class="viewer-overlay top-left">
+                <span class="chip"><i style="background:#c98a3a"></i>12 zones · 216 racks</span>
+                <span class="chip"><i style="background:#e0a040"></i>4 pack stations</span>
+                <span class="chip"><i style="background:#3b7ddd"></i>Robot depot</span>
+                <span class="chip"><i style="background:#2fbf71"></i>Chargers</span>
+            </div>
+
+            <div class="viewer-overlay top-right">
+                <button type="button" class="icon-button" id="viewer-fullscreen" title="Full screen" aria-label="Full screen">⛶</button>
+            </div>
+
+            <div class="viewer-overlay bottom-left hint">
+                Drag to rotate · Scroll to zoom · Right-drag to pan · Click a robot to select it
+            </div>
+
+        </div>
+
+
+        <aside class="side-panel" aria-label="Robot fleet">
+
+            <!-- Fleet -->
+            <div class="panel-block">
+                <div class="panel-title">
+                    <h2>Robot Fleet</h2>
+                    <span class="panel-note">Click to select</span>
+                </div>
+                <div id="fleet-list" class="fleet-list" aria-label="Robots"></div>
+            </div>
+
+
+            <!-- Selected robot -->
+            <div class="panel-block robot-card">
+
+                <div class="robot-card-head">
+                    <h3 id="selected-robot-title" class="selected-robot-title">AMR-01</h3>
+                    <span id="robot-status" class="status-badge">Waiting…</span>
+                </div>
+
+                <div class="robot-stats">
+                    <div>
+                        <span>Robot</span>
+                        <b id="robot-name">AMR-01</b>
+                    </div>
+                    <div>
+                        <span>Battery</span>
+                        <b id="robot-battery">100%</b>
+                        <span class="battery-bar"><span id="robot-battery-bar"></span></span>
+                    </div>
+                    <div>
+                        <span>Speed</span>
+                        <b id="robot-speed">0 m/s</b>
+                    </div>
+                </div>
+
+                <div class="robot-task">
+                    <span>Current task</span>
+                    <p id="robot-task">None</p>
+                </div>
+
+
+                <!-- Mode -->
+                <div class="mode-switch" role="radiogroup" aria-label="Operating mode">
+
+                    <label for="auto-mode" class="compact-mode-option active" id="auto-mode-label">
+                        <input type="radio" name="robot-mode" id="auto-mode" checked>
+                        <span aria-hidden="true">⚙</span> Automatic
+                    </label>
+
+                    <label for="manual-mode" class="compact-mode-option" id="manual-mode-label">
+                        <input type="radio" name="robot-mode" id="manual-mode">
+                        <span aria-hidden="true">🎮</span> Manual
+                    </label>
+
+                </div>
+
+
+                <!-- Manual drive (opens when Manual is chosen) -->
+                <div class="manual-pad">
+
+                    <div class="manual-head">
+                        <h4>Manual drive</h4>
+                        <span id="manual-control-status" class="manual-control-status">🔒 Locked</span>
+                    </div>
+
+                    <div class="compact-control-grid">
+                        <button type="button" id="rotate-left" class="compact-control-button rotate-left" title="Rotate left (Q)" disabled>↺</button>
+                        <button type="button" id="forward" class="compact-control-button forward" title="Forward (W / ↑)" disabled>▲</button>
+                        <button type="button" id="rotate-right" class="compact-control-button rotate-right" title="Rotate right (E)" disabled>↻</button>
+                        <button type="button" id="left" class="compact-control-button left" title="Left (A / ←)" disabled>◀</button>
+                        <button type="button" id="stop" class="compact-control-button stop" title="Stop (Space)" disabled>■</button>
+                        <button type="button" id="right" class="compact-control-button right" title="Right (D / →)" disabled>▶</button>
+                        <button type="button" id="backward" class="compact-control-button backward" title="Backward (S / ↓)" disabled>▼</button>
+                    </div>
+
+                    <p class="drive-hint">Hold a button, or use W A S D / arrow keys · Q E rotate · Space stops.</p>
+
+                </div>
+
+                <p class="auto-hint">
+                    Automatic: the robot takes orders, picks them in the shortest route and delivers them on its own.
+                </p>
+
+            </div>
+
+
+            <!-- Safety -->
+            <div class="panel-block safety-actions">
+                <button type="button" id="emergency-stop" class="compact-emergency-button">⛔ Emergency stop (all)</button>
+                <button type="button" id="reset-robot" class="compact-reset-button">↺ Reset fleet</button>
+            </div>
+
+        </aside>
+
+    </section>
+
+
 
 </main>
 
 
-<!-- ThreeJS Import Map -->
+<footer class="footer">
+    <span><b>WarehouseX</b> · Autonomous warehouse digital twin</span>
+    <span>Genetic algorithm allocation · Held-Karp routes · Space-time A* · Flask · MySQL · Three.js</span>
+</footer>
 
+
+<!-- Full screen and manual drive pad -->
+<script>
+    (function () {
+
+        // Manual mode: bring the drive pad into view
+        document.getElementById("manual-mode").addEventListener("change", () => {
+            setTimeout(() => document.querySelector(".manual-pad").scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
+        });
+
+        // Route Optimization opens in its own window beside this one.
+        // Browsers put hidden tabs to sleep, which would stop the robots;
+        // a separate window stays awake while it is visible.
+        document.getElementById("open-routes").addEventListener("click", event => {
+            const w = Math.round(screen.availWidth / 2);
+            const opened = window.open(event.currentTarget.href, "warehousex-routes",
+                `popup,width=${w},height=${screen.availHeight},left=${screen.availWidth - w},top=0`);
+            if (opened) { event.preventDefault(); opened.focus(); }
+        });
+
+        const card = document.getElementById("viewer-card");
+        document.getElementById("viewer-fullscreen").addEventListener("click", () => {
+            if (document.fullscreenElement) document.exitFullscreen();
+            else card.requestFullscreen?.();
+        });
+
+    })();
+</script>
+
+
+<!-- ThreeJS Import Map -->
 <script type="importmap">
 {
     "imports": {
@@ -501,16 +266,8 @@
 }
 </script>
 
-
-<!-- Warehouse Scene -->
-
-<script
-    type="module"
-    src="{{ url_for('static', filename='js/scene.js') }}"
->
-</script>
-
-<!-- Robot fleet and controls: js/fleet_manager.js + js/path_planner.js (loaded by scene.js) -->
+<!-- Warehouse scene (loads the robot fleet: js/fleet_manager.js) -->
+<script type="module" src="{{ url_for('static', filename='js/scene.js') }}"></script>
 
 </body>
 

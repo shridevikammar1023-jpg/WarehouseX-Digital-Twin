@@ -761,12 +761,13 @@ def settings():
 
 
 # -----------------------------------------------------
-# Route Planning Dashboard (future)
+# Route Optimization (live data from the dashboard tab
+# that drives the robots)
 # -----------------------------------------------------
 
-# @app.route("/route-planning")
-# def route_planning():
-#     return render_template("route_planning.html")
+@app.route("/route-optimization")
+def route_optimization():
+    return render_template("route_optimization.html")
 
 
 # =====================================================
