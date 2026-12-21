@@ -17,6 +17,7 @@
         href="{{ url_for('static', filename='css/shelf_details.css') }}"
     >
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 
 <body>
@@ -25,9 +26,14 @@
     <!-- Page Header -->
     <!-- ========================================= -->
 
-    <header class="page-header">
+    {% set active = 'inventory' %}
+{% include '_topbar.html' %}
+
+<header class="page-header">
 
         <div class="header-content">
+
+            <span class="eyebrow">Inventory · Shelf</span>
 
             <h1>Shelf Details</h1>
 
@@ -209,6 +215,8 @@
         src="{{ url_for('static', filename='js/shelf_details.js') }}"
     >
     </script>
+
+{% include '_footer.html' %}
 
 </body>
 

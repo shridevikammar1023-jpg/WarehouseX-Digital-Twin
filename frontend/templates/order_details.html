@@ -19,13 +19,19 @@
         href="{{ url_for('static', filename='css/order_details.css') }}"
     >
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 
 <body>
 
-    <header class="page-header">
+    {% set active = 'orders' %}
+{% include '_topbar.html' %}
+
+<header class="page-header">
 
         <div>
+
+            <span class="eyebrow">Operations · Order</span>
 
             <h1>
                 Order Details
@@ -233,6 +239,8 @@
         src="{{ url_for('static', filename='js/order_details.js') }}"
     >
     </script>
+
+{% include '_footer.html' %}
 
 </body>
 

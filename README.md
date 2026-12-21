@@ -1,12 +1,28 @@
 # WarehouseX – Autonomous Warehouse Digital Twin
 
-A Flask + MySQL web app with a 3D warehouse digital twin, inventory, orders and robot control dashboards.
+**AI-optimised autonomous warehouse digital twin.** A fleet of 8 AMR robots works a live 3D
+model of an 80 m × 60 m fulfilment centre. A **genetic algorithm** decides which robot gets which
+orders across the whole fleet, **Held-Karp** dynamic programming finds the shortest shelf order on
+each trip, and **space-time A\*** plans collision-free paths. The genetic answer is compared live
+against a greedy baseline, and the metres saved are shown on the dashboard.
+
+Built with Flask, MySQL and Three.js. Every page shares one dark, dashboard-style design: a sticky
+top bar with navigation, KPI cards, and clean tables and forms.
+
+**Highlights**
+- Genetic algorithm fleet allocation (population 60, tournament selection, crossover, mutation, elitism):
+  36% fewer metres than greedy on an 80-order test
+- Exact Held-Karp route per trip (up to 12 stops), batch picking with capacity limits
+- Collision-free multi-robot motion (space-time A\*, 2.4 m separation), auto and manual drive modes
+- Live Route Optimization page: per-robot packs, distance, route maths and GA convergence chart
+- Inventory, orders, 2D warehouse map, analytics, reports (CSV / PDF) and settings
 
 ## Pages
 
 | Page | URL | What it does |
 |---|---|---|
-| Warehouse | `/` | 3D digital twin and robot controls |
+| Dashboard | `/` | 3D digital twin, fleet KPIs, auto / manual robot control |
+| Route Optimization | `/route-optimization` | Live per-robot routes, run summary, genetic algorithm vs greedy |
 | Inventory | `/inventory` | Shelf-wise stock |
 | Orders | `/orders` | Create and manage picking orders |
 | Warehouse Map | `/warehouse-map` | 2D floor plan: stock levels, active orders, robot route to any shelf |

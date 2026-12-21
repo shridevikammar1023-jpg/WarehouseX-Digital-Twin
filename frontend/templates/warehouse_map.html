@@ -11,20 +11,25 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/warehouse_map.css') }}">
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 
 <body>
 
-    <header class="page-header">
+    {% set active = 'warehouse_map' %}
+{% include '_topbar.html' %}
+
+<header class="page-header">
 
         <div>
+
+            <span class="eyebrow">Floor plan · Live</span>
             <h1>Warehouse Map</h1>
             <p>Top-down floor plan with live stock levels and active orders</p>
         </div>
 
         <div class="header-actions">
             <a href="{{ url_for('orders') }}" class="button secondary">Orders</a>
-            <a href="{{ url_for('home') }}" class="back-button">Back to Warehouse</a>
         </div>
 
     </header>
@@ -158,6 +163,8 @@
 
 
     <script type="module" src="{{ url_for('static', filename='js/warehouse_map.js') }}"></script>
+
+{% include '_footer.html' %}
 
 </body>
 

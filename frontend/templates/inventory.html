@@ -17,6 +17,7 @@
         href="{{ url_for('static', filename='css/inventory.css') }}"
     >
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 
 <body>
@@ -25,9 +26,14 @@
     <!-- Page Header -->
     <!-- ========================================= -->
 
-    <header class="page-header">
+    {% set active = 'inventory' %}
+{% include '_topbar.html' %}
+
+<header class="page-header">
 
         <div>
+
+            <span class="eyebrow">Inventory · Stock</span>
 
             <h1>WarehouseX Inventory</h1>
 
@@ -36,13 +42,6 @@
             </p>
 
         </div>
-
-        <a
-            href="{{ url_for('home') }}"
-            class="back-button"
-        >
-            Back to Warehouse
-        </a>
 
     </header>
 
@@ -372,6 +371,8 @@
         );
 
     </script>
+
+{% include '_footer.html' %}
 
 </body>
 

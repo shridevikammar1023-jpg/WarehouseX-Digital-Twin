@@ -11,18 +11,22 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 
 <body>
 
-    <header class="page-header">
+    {% set active = 'settings' %}
+{% include '_topbar.html' %}
+
+<header class="page-header">
 
         <div>
+
+            <span class="eyebrow">Configuration</span>
             <h1>Settings</h1>
             <p>Configure stock alerts, orders, robots and dashboards</p>
         </div>
-
-        <a href="{{ url_for('home') }}" class="back-button">Back to Warehouse</a>
 
     </header>
 
@@ -163,6 +167,8 @@
 
 
     <script type="module" src="{{ url_for('static', filename='js/settings.js') }}"></script>
+
+{% include '_footer.html' %}
 
 </body>
 

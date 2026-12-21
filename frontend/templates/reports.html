@@ -11,20 +11,25 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 
 <body>
 
-    <header class="page-header">
+    {% set active = 'reports' %}
+{% include '_topbar.html' %}
+
+<header class="page-header">
 
         <div>
+
+            <span class="eyebrow">Insights · Reports</span>
             <h1>Reports</h1>
             <p>Filter, download and print order and inventory reports</p>
         </div>
 
         <div class="header-actions no-print">
             <a href="{{ url_for('analytics') }}" class="button secondary">Analytics</a>
-            <a href="{{ url_for('home') }}" class="back-button">Back to Warehouse</a>
         </div>
 
     </header>
@@ -206,6 +211,8 @@
 
 
     <script type="module" src="{{ url_for('static', filename='js/reports.js') }}"></script>
+
+{% include '_footer.html' %}
 
 </body>
 
