@@ -1,0 +1,371 @@
+/* =============================================
+   Global
+============================================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:Arial, Helvetica, sans-serif;
+
+    background:#081221;
+
+    color:#ffffff;
+
+}
+
+
+/* =============================================
+   Header
+============================================= */
+
+.page-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:40px 60px;
+
+    background:#13233a;
+
+    border-bottom:1px solid #28486d;
+
+}
+
+.page-header h1{
+
+    font-size:48px;
+
+    color:#4f9cff;
+
+    margin-bottom:10px;
+
+}
+
+.page-header p{
+
+    font-size:22px;
+
+    color:#d2d8e3;
+
+}
+
+.back-button{
+
+    text-decoration:none;
+
+    background:#3b82f6;
+
+    color:white;
+
+    padding:14px 28px;
+
+    border-radius:10px;
+
+    font-size:18px;
+
+    transition:.3s;
+
+}
+
+.back-button:hover{
+
+    background:#2563eb;
+
+}
+
+
+/* =============================================
+   Main Container
+============================================= */
+
+.details-container{
+
+    max-width:1100px;
+
+    margin:50px auto;
+
+    padding:0 20px;
+
+}
+
+
+/* =============================================
+   Card
+============================================= */
+
+.order-card{
+
+    background:#16263d;
+
+    border:1px solid #2d4d73;
+
+    border-radius:18px;
+
+    padding:35px;
+
+}
+
+
+/* =============================================
+   Card Heading
+============================================= */
+
+.card-heading{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:35px;
+
+}
+
+.section-label{
+
+    color:#9fb4d0;
+
+    font-size:15px;
+
+    display:block;
+
+    margin-bottom:10px;
+
+}
+
+.card-heading h2{
+
+    font-size:34px;
+
+    color:#ffffff;
+
+}
+
+
+/* =============================================
+   Status
+============================================= */
+
+.header-status{
+
+    background:#ffb020;
+
+    color:#111;
+
+    font-weight:bold;
+
+    padding:10px 22px;
+
+    border-radius:30px;
+
+}
+
+
+/* =============================================
+   Grid
+============================================= */
+
+.details-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(2,1fr);
+
+    gap:22px;
+
+}
+
+
+/* =============================================
+   Detail Box
+============================================= */
+
+.detail-box{
+
+    background:#0f1d31;
+
+    border:1px solid #28486d;
+
+    border-radius:12px;
+
+    padding:20px;
+
+}
+
+.detail-box span{
+
+    display:block;
+
+    color:#9fb4d0;
+
+    margin-bottom:10px;
+
+    font-size:15px;
+
+}
+
+.detail-box strong{
+
+    font-size:24px;
+
+    color:white;
+
+}
+
+
+/* =============================================
+   Buttons
+============================================= */
+
+.button-container{
+
+    margin-top:35px;
+
+    display:flex;
+
+    gap:20px;
+
+}
+
+.primary-button{
+
+    border:none;
+
+    background:#2563eb;
+
+    color:white;
+
+    padding:15px 28px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-size:17px;
+
+    transition:.3s;
+
+}
+
+.primary-button:hover{
+
+    background:#1d4ed8;
+
+}
+
+.danger-button{
+
+    border:none;
+
+    background:#dc2626;
+
+    color:white;
+
+    padding:15px 28px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-size:17px;
+
+    transition:.3s;
+
+}
+
+.danger-button:hover{
+
+    background:#b91c1c;
+
+}
+
+button:disabled{
+
+    opacity:.5;
+
+    cursor:not-allowed;
+
+}
+
+
+/* =============================================
+   Responsive
+============================================= */
+
+@media(max-width:850px){
+
+    .page-header{
+
+        flex-direction:column;
+
+        gap:20px;
+
+        text-align:center;
+
+    }
+
+    .details-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .button-container{
+
+        flex-direction:column;
+
+    }
+
+}
+
+/* =========================================
+   Delete Order Button
+========================================= */
+
+.delete-button {
+    min-height: 66px;
+    padding: 16px 28px;
+
+    border: 1px solid #ef4444;
+    border-radius: 12px;
+
+    background: #7f1d1d;
+    color: #ffffff;
+
+    font-size: 18px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.delete-button:hover:not(:disabled) {
+    background: #991b1b;
+    transform: translateY(-2px);
+}
+
+.delete-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.delete-button:disabled {
+    background: #334155;
+    border-color: #475569;
+    color: #94a3b8;
+
+    cursor: not-allowed;
+    opacity: 0.65;
+}

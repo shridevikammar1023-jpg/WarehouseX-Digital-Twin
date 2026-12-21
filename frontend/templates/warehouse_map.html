@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WarehouseX Warehouse Map</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/warehouse_map.css') }}">
+
+</head>
+
+<body>
+
+    <header class="page-header">
+
+        <div>
+            <h1>Warehouse Map</h1>
+            <p>Top-down floor plan with live stock levels and active orders</p>
+        </div>
+
+        <div class="header-actions">
+            <a href="{{ url_for('orders') }}" class="button secondary">Orders</a>
+            <a href="{{ url_for('home') }}" class="back-button">Back to Warehouse</a>
+        </div>
+
+    </header>
+
+
+    <main class="page-container">
+
+        <p id="page-message" class="page-message"></p>
+
+        <!-- Summary -->
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <span>Shelves</span>
+                <strong id="total-shelves">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Low or Critical Stock</span>
+                <strong id="low-shelves">0</strong>
+                <small id="threshold-note">Threshold: 10 units</small>
+            </div>
+
+            <div class="summary-card">
+                <span>Shelves With Active Orders</span>
+                <strong id="active-shelves">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Active Orders</span>
+                <strong id="active-orders">0</strong>
+                <small id="last-updated">Updating…</small>
+            </div>
+
+        </section>
+
+
+        <section class="map-layout">
+
+            <!-- Map -->
+
+            <div class="panel map-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Floor Plan</h2>
+                        <p>Click a shelf to see its details and the robot route</p>
+                    </div>
+
+                    <div class="filter-row">
+                        <input
+                            type="search"
+                            id="map-search"
+                            placeholder="Find item or shelf (e.g. Rice, B5)"
+                            aria-label="Find item or shelf"
+                        >
+                    </div>
+
+                </div>
+
+                <div class="map-legend" aria-label="Map legend">
+                    <span class="badge good">In stock</span>
+                    <span class="badge warning">Low</span>
+                    <span class="badge critical">Critical</span>
+                    <span class="legend-ring">Active order</span>
+                    <span class="legend-route">Robot route</span>
+                </div>
+
+                <div class="map-frame">
+                    <svg
+                        id="warehouse-map"
+                        viewBox="-41 -31.5 82 63"
+                        role="img"
+                        aria-label="Warehouse floor plan"
+                    ></svg>
+                </div>
+
+            </div>
+
+
+            <!-- Shelf details -->
+
+            <aside class="panel details-panel" aria-live="polite">
+
+                <div id="shelf-details">
+
+                    <h2>Shelf Details</h2>
+
+                    <p class="details-empty">
+                        Select a shelf on the map.
+                    </p>
+
+                </div>
+
+            </aside>
+
+        </section>
+
+
+        <!-- Block summary table -->
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Block Summary</h2>
+                    <p>Stock and active orders for each block</p>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Block</th>
+                            <th>Main Categories</th>
+                            <th class="number">Total Stock</th>
+                            <th class="number">Low / Critical Shelves</th>
+                            <th class="number">Active Orders</th>
+                        </tr>
+                    </thead>
+                    <tbody id="block-table-body"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script type="module" src="{{ url_for('static', filename='js/warehouse_map.js') }}"></script>
+
+</body>
+
+</html>

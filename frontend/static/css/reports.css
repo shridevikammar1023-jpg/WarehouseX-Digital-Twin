@@ -1,0 +1,154 @@
+/* ========================================= */
+/* Reports page                              */
+/* ========================================= */
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.tab {
+    padding: 12px 18px;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: bold;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: none;
+    cursor: pointer;
+}
+
+.tab:hover {
+    color: var(--text);
+}
+
+.tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+.tab-panel .panel + .panel {
+    margin-top: 20px;
+}
+
+.report-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.report-summary:empty {
+    display: none;
+}
+
+.summary-chip {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.summary-chip strong {
+    margin-left: 6px;
+    color: var(--text);
+    font-size: 16px;
+}
+
+.print-footer {
+    display: none;
+}
+
+
+/* ----------------- Print / PDF ----------------- */
+
+@media print {
+
+    @page {
+        margin: 14mm;
+    }
+
+    body {
+        color: #000000;
+        background: #ffffff;
+    }
+
+    .no-print,
+    .page-message {
+        display: none !important;
+    }
+
+    .page-header {
+        padding: 0 0 12px;
+        border-bottom: 2px solid #000000;
+        background: none;
+    }
+
+    .page-header h1 {
+        color: #000000;
+        font-size: 24px;
+    }
+
+    .page-header p,
+    .panel-heading p {
+        color: #333333;
+    }
+
+    .page-container {
+        padding: 12px 0 0;
+    }
+
+    .panel {
+        padding: 0;
+        border: none;
+        background: none;
+    }
+
+    .summary-chip {
+        color: #333333;
+        background: none;
+        border-color: #999999;
+    }
+
+    .summary-chip strong {
+        color: #000000;
+    }
+
+    th {
+        color: #000000;
+        background: #eeeeee;
+    }
+
+    td {
+        color: #000000;
+    }
+
+    th,
+    td {
+        padding: 6px 8px;
+        border-bottom: 1px solid #bbbbbb;
+        font-size: 11px;
+    }
+
+    tbody tr:hover {
+        background: none;
+    }
+
+    .badge {
+        padding: 0;
+        color: #000000 !important;
+        background: none !important;
+    }
+
+    .print-footer {
+        display: block;
+        margin-top: 16px;
+        color: #555555;
+        font-size: 11px;
+    }
+
+}

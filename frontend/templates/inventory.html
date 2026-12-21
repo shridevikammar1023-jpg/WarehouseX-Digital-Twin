@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>WarehouseX Inventory</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/inventory.css') }}"
+    >
+
+</head>
+
+<body>
+
+    <!-- ========================================= -->
+    <!-- Page Header -->
+    <!-- ========================================= -->
+
+    <header class="page-header">
+
+        <div>
+
+            <h1>WarehouseX Inventory</h1>
+
+            <p>
+                Shelf-wise warehouse inventory management
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('home') }}"
+            class="back-button"
+        >
+            Back to Warehouse
+        </a>
+
+    </header>
+
+
+    <!-- ========================================= -->
+    <!-- Main Inventory Content -->
+    <!-- ========================================= -->
+
+    <main class="inventory-container">
+
+        <!-- ===================================== -->
+        <!-- Inventory Summary Cards -->
+        <!-- ===================================== -->
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+
+                <span>Total Shelves</span>
+
+                <strong id="total-shelves">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <span>Occupied Shelves</span>
+
+                <strong id="occupied-shelves">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <span>Total Stock</span>
+
+                <strong id="total-stock">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <span>Low Stock Items</span>
+
+                <strong id="low-stock">
+                    0
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- ===================================== -->
+        <!-- Inventory Table -->
+        <!-- ===================================== -->
+
+        <section class="inventory-panel">
+
+            <div class="panel-heading">
+
+                <h2>Inventory Details</h2>
+
+                <input
+                    type="text"
+                    id="inventory-search"
+                    placeholder="Search by shelf, item or category..."
+                >
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Shelf ID</th>
+
+                            <th>Block</th>
+
+                            <th>Item</th>
+
+                            <th>Category</th>
+
+                            <th>Priority</th>
+
+                            <th>Stock</th>
+
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="inventory-table-body">
+
+                        <!-- Rows are inserted using JavaScript -->
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ========================================= -->
+    <!-- Inventory JavaScript -->
+    <!-- ========================================= -->
+
+    <script type="module">
+
+        import {
+            getInventoryData
+        } from "{{ url_for('static', filename='js/inventory_manager.js') }}";
+
+
+        // =============================================
+        // Load Inventory Data
+        // =============================================
+
+        const inventory = getInventoryData();
+
+
+        // =============================================
+        // Get HTML Elements
+        // =============================================
+
+        const totalShelves =
+            document.getElementById("total-shelves");
+
+        const occupiedShelves =
+            document.getElementById("occupied-shelves");
+
+        const totalStock =
+            document.getElementById("total-stock");
+
+        const lowStock =
+            document.getElementById("low-stock");
+
+        const tableBody =
+            document.getElementById("inventory-table-body");
+
+        const searchBox =
+            document.getElementById("inventory-search");
+
+
+        // =============================================
+        // Update Summary Cards
+        // =============================================
+
+        totalShelves.textContent =
+            inventory.length;
+
+        occupiedShelves.textContent =
+            inventory.filter(
+                item => Number(item.stock) > 0
+            ).length;
+
+        totalStock.textContent =
+            inventory.reduce(
+                (sum, item) =>
+                    sum + Number(item.stock),
+                0
+            );
+
+        lowStock.textContent =
+            inventory.filter(
+                item => Number(item.stock) <= 10
+            ).length;
+
+
+        // =============================================
+        // Display Inventory Table
+        // =============================================
+
+        function displayInventory(items) {
+
+            tableBody.innerHTML = "";
+
+            if (items.length === 0) {
+
+                tableBody.innerHTML = `
+                    <tr>
+                        <td
+                            colspan="7"
+                            class="empty-message"
+                        >
+                            No inventory items found
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+
+            items.forEach(item => {
+
+                const row =
+                    document.createElement("tr");
+
+                row.classList.add("clickable-row");
+
+                row.addEventListener(
+                    "click",
+                    function () {
+
+                        window.location.href =
+                            `/shelf/${item.shelfId}`;
+
+                    }
+                );
+
+
+                const priorityClass =
+                    item.priority
+                        .toLowerCase()
+                        .replaceAll(" ", "-");
+
+                const isLowStock =
+                    Number(item.stock) <= 10;
+
+                const stockStatus =
+                    isLowStock
+                        ? "Low Stock"
+                        : "Available";
+
+                const stockClass =
+                    isLowStock
+                        ? "low-stock"
+                        : "available";
+
+
+                row.innerHTML = `
+
+                    <td>${item.shelfId}</td>
+
+                    <td>${item.block}</td>
+
+                    <td>${item.item}</td>
+
+                    <td>${item.category}</td>
+
+                    <td>
+                        <span
+                            class="priority-badge ${priorityClass}"
+                        >
+                            ${item.priority}
+                        </span>
+                    </td>
+
+                    <td>${item.stock}</td>
+
+                    <td>
+                        <span
+                            class="stock-badge ${stockClass}"
+                        >
+                            ${stockStatus}
+                        </span>
+                    </td>
+
+                `;
+
+                tableBody.appendChild(row);
+
+            });
+
+        }
+
+
+        displayInventory(inventory);
+
+
+        // =============================================
+        // Search Inventory
+        // =============================================
+
+        searchBox.addEventListener(
+            "input",
+            function () {
+
+                const searchValue =
+                    searchBox.value
+                        .trim()
+                        .toLowerCase();
+
+                const filteredInventory =
+                    inventory.filter(item => {
+
+                        const searchableText = `
+                            ${item.shelfId}
+                            ${item.block}
+                            ${item.item}
+                            ${item.category}
+                            ${item.priority}
+                            ${item.stock}
+                        `.toLowerCase();
+
+                        return searchableText.includes(
+                            searchValue
+                        );
+
+                    });
+
+                displayInventory(
+                    filteredInventory
+                );
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

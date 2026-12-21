@@ -1,0 +1,318 @@
+/* ========================================= */
+/* Global Styles */
+/* ========================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #ffffff;
+    background:
+        radial-gradient(
+            circle at top,
+            #132843 0%,
+            #08111f 48%,
+            #050b14 100%
+        );
+}
+
+
+/* ========================================= */
+/* Header */
+/* ========================================= */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding: 28px 45px;
+    border-bottom: 1px solid #29405e;
+    background: rgba(17, 31, 51, 0.96);
+}
+
+.header-content h1 {
+    color: #4da3ff;
+    font-size: 34px;
+}
+
+.header-content p {
+    margin-top: 8px;
+    color: #aebfd4;
+    font-size: 16px;
+}
+
+.back-button {
+    display: inline-block;
+    padding: 12px 18px;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 7px;
+    background: #2878d4;
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease;
+}
+
+.back-button:hover {
+    background: #3b91f5;
+    transform: translateY(-2px);
+}
+
+
+/* ========================================= */
+/* Main Layout */
+/* ========================================= */
+
+.details-container {
+    width: 100%;
+    padding: 45px;
+}
+
+.details-card {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 34px;
+    border: 1px solid #29405e;
+    border-radius: 14px;
+    background: rgba(17, 31, 51, 0.96);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
+}
+
+
+/* ========================================= */
+/* Card Heading */
+/* ========================================= */
+
+.card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #29405e;
+}
+
+.section-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #8fa6c1;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.card-heading h2 {
+    color: #ffffff;
+    font-size: 32px;
+}
+
+.header-status {
+    min-width: 120px;
+    padding: 9px 16px;
+    text-align: center;
+    border: 1px solid #49627f;
+    border-radius: 20px;
+    color: #b9c9dd;
+    background: rgba(73, 98, 127, 0.15);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+/* ========================================= */
+/* Details Grid */
+/* ========================================= */
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(180px, 1fr));
+    gap: 22px;
+}
+
+.detail-box {
+    min-height: 135px;
+    padding: 24px;
+    border: 1px solid #304c6d;
+    border-radius: 11px;
+    background: #14243a;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.detail-box:hover {
+    transform: translateY(-3px);
+    border-color: #4da3ff;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+.detail-box span {
+    margin-bottom: 12px;
+    color: #abc0d9;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.detail-box strong {
+    color: #4da3ff;
+    font-size: 22px;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+
+/* ========================================= */
+/* Status Styling */
+/* ========================================= */
+
+.status-available {
+    color: #84e7aa !important;
+}
+
+.status-low-stock {
+    color: #ffbf78 !important;
+}
+
+.status-out-of-stock {
+    color: #ff7a7a !important;
+}
+
+.header-status.available {
+    color: #8cebb0;
+    border-color: rgba(117, 223, 160, 0.5);
+    background: rgba(117, 223, 160, 0.15);
+}
+
+.header-status.low-stock {
+    color: #ffca8a;
+    border-color: rgba(255, 175, 69, 0.5);
+    background: rgba(255, 175, 69, 0.15);
+}
+
+.header-status.out-of-stock {
+    color: #ff9c9c;
+    border-color: rgba(255, 102, 102, 0.5);
+    background: rgba(255, 102, 102, 0.15);
+}
+
+.header-status.not-found {
+    color: #ff9c9c;
+    border-color: rgba(255, 102, 102, 0.5);
+    background: rgba(255, 102, 102, 0.15);
+}
+
+
+/* ========================================= */
+/* Locate Button */
+/* ========================================= */
+
+.button-container {
+    margin-top: 40px;
+    padding-top: 30px;
+    text-align: center;
+    border-top: 1px solid #29405e;
+}
+
+#locate-btn {
+    padding: 16px 35px;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    background: #2f86ff;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+#locate-btn:hover:not(:disabled) {
+    background: #4aa1ff;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(47, 134, 255, 0.28);
+}
+
+#locate-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+#locate-btn:disabled {
+    color: #8394aa;
+    background: #26384e;
+    cursor: not-allowed;
+}
+
+.button-description {
+    margin-top: 13px;
+    color: #91a6c0;
+    font-size: 14px;
+}
+
+
+/* ========================================= */
+/* Responsive Design */
+/* ========================================= */
+
+@media (max-width: 1100px) {
+
+    .details-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 24px 20px;
+    }
+
+    .header-content h1 {
+        font-size: 28px;
+    }
+
+    .details-container {
+        padding: 22px 15px;
+    }
+
+    .details-card {
+        padding: 22px;
+    }
+
+    .card-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .card-heading h2 {
+        font-size: 27px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #locate-btn {
+        width: 100%;
+        padding: 15px 20px;
+        font-size: 16px;
+    }
+
+}

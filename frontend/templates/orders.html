@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>WarehouseX Orders</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/orders.css') }}"
+    >
+
+</head>
+
+<body>
+
+    <!-- ========================================= -->
+    <!-- Header -->
+    <!-- ========================================= -->
+
+    <header class="page-header">
+
+        <div>
+
+            <h1>Warehouse Orders</h1>
+
+            <p>
+                Create, monitor and manage warehouse picking orders
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('home') }}"
+            class="back-button"
+        >
+            Back to Warehouse
+        </a>
+
+    </header>
+
+
+    <!-- ========================================= -->
+    <!-- Main Content -->
+    <!-- ========================================= -->
+
+    <main class="orders-container">
+
+        <!-- ===================================== -->
+        <!-- Summary Cards -->
+        <!-- ===================================== -->
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+
+                <span>Total Orders</span>
+
+                <strong id="total-orders">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <span>Pending</span>
+
+                <strong id="pending-orders">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <span>In Progress</span>
+
+                <strong id="progress-orders">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <span>Delivered</span>
+
+                <strong id="completed-orders">
+                    0
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- ===================================== -->
+        <!-- Orders Panel -->
+        <!-- ===================================== -->
+
+        <section class="orders-panel">
+
+            <div class="panel-heading">
+
+                <div>
+
+                    <h2>Order List</h2>
+
+                    <p>
+                        Select an order to view or assign a robot
+                    </p>
+
+                </div>
+
+                <div class="panel-actions">
+
+                    <input
+                        type="text"
+                        id="order-search"
+                        placeholder="Search order, item or robot..."
+                    >
+
+                    <label class="show-delivered">
+                        <input type="checkbox" id="show-delivered">
+                        Show delivered
+                    </label>
+
+                    <button
+                        type="button"
+                        id="create-order-btn"
+                    >
+                        + Create Order
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Order ID</th>
+
+                            <th>Item</th>
+
+                            <th>Shelf</th>
+
+                            <th>Quantity</th>
+
+                            <th>Robot</th>
+
+                            <th>Priority</th>
+
+                            <th>Status</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="orders-table-body">
+
+                        <!-- JavaScript inserts rows here -->
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ========================================= -->
+    <!-- Create Order Modal -->
+    <!-- ========================================= -->
+
+    <div
+        id="order-modal"
+        class="modal-overlay hidden"
+    >
+
+        <div class="modal-card">
+
+            <div class="modal-header">
+
+                <div>
+
+                    <h2>Create New Order</h2>
+
+                    <p>
+                        Select an item and assign a robot
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="close-modal-btn"
+                    class="close-button"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <form id="create-order-form">
+
+                <div class="form-group">
+
+                    <label for="item-select">
+                        Item
+                    </label>
+
+                    <select
+                        id="item-select"
+                        required
+                    >
+
+                        <option value="">
+                            Select an inventory item
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="shelf-display">
+                            Shelf
+                        </label>
+
+                        <input
+                            type="text"
+                            id="shelf-display"
+                            value="Select an item"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="available-stock">
+                            Available Stock
+                        </label>
+
+                        <input
+                            type="text"
+                            id="available-stock"
+                            value="0"
+                            readonly
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="quantity-input">
+                            Quantity
+                        </label>
+
+                        <input
+                            type="number"
+                            id="quantity-input"
+                            min="1"
+                            value="1"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="robot-select">
+                            Assign Robot
+                        </label>
+
+                        <select
+                            id="robot-select"
+                        >
+
+                            <option value="">
+                                Select robot
+                            </option>
+
+                            <option value="AMR-01">
+                                AMR-01
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="priority-select">
+                        Order Priority
+                    </label>
+
+                    <select
+                        id="priority-select"
+                        required
+                    >
+
+                        <option value="Low">
+                            Low
+                        </option>
+
+                        <option value="Medium" selected>
+                            Medium
+                        </option>
+
+                        <option value="High">
+                            High
+                        </option>
+
+                        <option value="Urgent">
+                            Urgent
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <p
+                    id="form-message"
+                    class="form-message"
+                >
+                </p>
+
+
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        id="cancel-order-btn"
+                        class="secondary-button"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        Create Order
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- JavaScript -->
+    <!-- ========================================= -->
+
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/orders.js') }}"
+    >
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,83 @@
+# WarehouseX – Autonomous Warehouse Digital Twin
+
+A Flask + MySQL web app with a 3D warehouse digital twin, inventory, orders and robot control dashboards.
+
+## Pages
+
+| Page | URL | What it does |
+|---|---|---|
+| Warehouse | `/` | 3D digital twin and robot controls |
+| Inventory | `/inventory` | Shelf-wise stock |
+| Orders | `/orders` | Create and manage picking orders |
+| Warehouse Map | `/warehouse-map` | 2D floor plan: stock levels, active orders, robot route to any shelf |
+| Analytics | `/analytics` | Orders per day, by status/priority/robot, top items, stock by block and category, restock list |
+| Reports | `/reports` | Filtered orders report and inventory report, CSV download, print / save as PDF |
+| Settings | `/settings` | Low stock threshold, default priority, completed-order retention, robot fleet, refresh interval |
+
+Settings are stored in the `settings` table, which is created automatically.
+
+## The warehouse
+
+A fulfillment centre of 80 m × 60 m, defined in one file: `frontend/static/js/warehouse_layout.js`
+(the 3D scene, path planner, robots and Warehouse Map all read it).
+
+- 12 storage zones (blocks A–L) × 18 rack bays = 216 shelves, each with its own item
+- 4 pack stations with 2 drop points each, on a conveyor to 8 outbound dock doors
+- Robot depot with 8 parking bays, 4 charging docks, inbound receiving area
+- Up to 8 robots (AMR-01 … AMR-08, set on the Settings page). Orders go to the nearest free
+  robot; routes come from space-time A*, so robots never come within 2.4 m of each other.
+- Batch picking: a robot carries several orders per trip (Settings → "Max orders per robot
+  trip", default 8), visits the shelves in the shortest order and delivers all totes at once.
+  Each order goes to the trip where it adds the fewest metres, including trips already under
+  way, so nearby orders share one robot instead of sending many. Urgent orders only share a
+  trip with other Urgent orders.
+- Shelf order: exact Held-Karp dynamic programming up to 12 stops (the guaranteed shortest
+  route), cheapest insertion + 2-opt above that.
+- The Route Optimization panel below the 3D view shows, for every robot: its route leg by
+  leg, the optimized distance against the order entered / nearest-shelf-next / one trip per
+  order, the metres saved, planned vs driven distance, and the closest any two robots came.
+- Only one browser tab drives the robots; other tabs of the dashboard wait on standby.
+
+## Run locally
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env        # then fill in your MySQL password
+python app.py
+```
+
+Open http://localhost:5000. The `orders` table is created automatically on first start.
+Check the database connection at http://localhost:5000/test-db.
+
+## Deploy to Railway (app + MySQL)
+
+1. Push this folder to a GitHub repository (`.env` is ignored, so your password is not uploaded).
+2. Go to https://railway.app, then **New Project → Deploy from GitHub repo** and pick the repo.
+   Railway finds the `Dockerfile` and builds it.
+3. In the same project, click **+ New → Database → MySQL**.
+4. Open the app service, then **Variables → Add Reference** and add these from the MySQL service:
+   `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE`.
+   Also add `SECRET_KEY` with any long random string.
+5. Open **Settings → Networking → Generate Domain** to get your public URL.
+6. Visit `https://<your-domain>/test-db` to confirm the database is connected.
+
+## Deploy elsewhere (Render, Fly.io, a VPS…)
+
+Any host that can run a Dockerfile works. Set these environment variables to point at a MySQL database:
+
+| Variable | Example |
+|---|---|
+| `MYSQL_HOST` | `db.example.com` |
+| `MYSQL_PORT` | `3306` |
+| `MYSQL_USER` | `warehousex` |
+| `MYSQL_PASSWORD` | `…` |
+| `MYSQL_DB` | `warehousex` |
+| `SECRET_KEY` | long random string |
+
+The container listens on `$PORT` (default 8000).
+
+## Database
+
+`schema.sql` holds the table definition plus an optional MySQL event that deletes completed
+orders after 7 days. The event needs the event scheduler turned on, which some hosted
+databases don't allow.

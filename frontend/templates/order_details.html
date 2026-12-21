@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        WarehouseX Order Details
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/order_details.css') }}"
+    >
+
+</head>
+
+<body>
+
+    <header class="page-header">
+
+        <div>
+
+            <h1>
+                Order Details
+            </h1>
+
+            <p>
+                Review and control the selected warehouse order
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('orders') }}"
+            class="back-button"
+        >
+            Back to Orders
+        </a>
+
+    </header>
+
+
+    <main class="details-container">
+
+        <section class="order-card">
+
+            <div class="card-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        Selected Order
+                    </span>
+
+                    <h2 id="order-title">
+                        Order {{ order_id }}
+                    </h2>
+
+                </div>
+
+                <div
+                    id="header-status"
+                    class="header-status"
+                >
+                    Loading...
+                </div>
+
+            </div>
+
+
+            <div class="details-grid">
+
+                <div class="detail-box">
+
+                    <span>
+                        Order ID
+                    </span>
+
+                    <strong id="order-id">
+                        {{ order_id }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>
+                        Item
+                    </span>
+
+                    <strong id="item-name">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>
+                        Shelf
+                    </span>
+
+                    <strong id="shelf-id">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>
+                        Quantity
+                    </span>
+
+                    <strong id="quantity">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>
+                        Assigned Robot
+                    </span>
+
+                    <strong id="robot">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>
+                        Priority
+                    </span>
+
+                    <strong id="priority">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>
+                        Status
+                    </span>
+
+                    <strong id="status">
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="button-container">
+
+                <button
+                    type="button"
+                    id="start-picking-btn"
+                    class="primary-button"
+                    disabled
+                >
+                    ▶ Start Picking
+                </button>
+
+
+                <button
+                    type="button"
+                    id="start-packing-btn"
+                    class="primary-button"
+                    disabled
+                >
+                    📦 Start Packing
+                </button>
+
+
+                <button
+                    type="button"
+                    id="complete-packing-btn"
+                    class="primary-button"
+                    disabled
+                >
+                    ✅ Complete Packing
+                </button>
+
+
+                <button
+                    type="button"
+                    id="cancel-order-btn"
+                    class="danger-button"
+                    disabled
+                >
+                    Cancel Order
+                </button>
+
+
+                <button
+                    type="button"
+                    id="delete-order-btn"
+                    class="delete-button"
+                    disabled
+                >
+                    🗑 Delete Order
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/order_details.js') }}"
+    >
+    </script>
+
+</body>
+
+</html>

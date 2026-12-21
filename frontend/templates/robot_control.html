@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Robot Control | WarehouseX</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/robot_control.css') }}"
+    >
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>🤖 Robot Control Dashboard</h1>
+
+    <p>WarehouseX Autonomous Mobile Robot Monitoring System</p>
+
+</header>
+
+
+<main class="robot-container">
+
+    <!-- ================================================= -->
+    <!-- Left Panel -->
+    <!-- ================================================= -->
+
+    <section class="left-panel">
+
+        <!-- Robot Health -->
+
+        <div class="card">
+
+            <h2>Robot Health</h2>
+
+            <hr>
+
+            <p>
+                <strong>Robot :</strong>
+                <span id="robot-name">AMR-01</span>
+            </p>
+
+            <p>
+                <strong>Status :</strong>
+                <span id="robot-status">🟢 Idle</span>
+            </p>
+
+            <p>
+                <strong>Battery :</strong>
+                <span id="battery-value">100%</span>
+            </p>
+
+            <div class="battery-bar">
+
+                <div
+                    id="battery-level"
+                    class="battery-level"
+                ></div>
+
+            </div>
+
+            <p>
+                <strong>Speed :</strong>
+                <span id="robot-speed">0.0 m/s</span>
+            </p>
+
+            <p>
+                <strong>Emergency :</strong>
+                <span id="robot-emergency">No</span>
+            </p>
+
+        </div>
+
+
+        <!-- Mission -->
+
+        <div class="card">
+
+            <h2>Current Mission</h2>
+
+            <hr>
+
+            <p>
+                <strong>Order :</strong>
+                <span id="current-order">None</span>
+            </p>
+
+            <p>
+                <strong>Task :</strong>
+                <span id="current-task">Waiting</span>
+            </p>
+
+            <p>
+                <strong>Location :</strong>
+                <span id="current-location">Depot</span>
+            </p>
+
+            <p>
+                <strong>Destination :</strong>
+                <span id="destination">None</span>
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================= -->
+    <!-- Center Panel -->
+    <!-- ================================================= -->
+
+    <section class="center-panel">
+
+        <div class="card">
+
+            <h2>Operating Mode</h2>
+
+            <hr>
+
+            <label>
+
+                <input
+                    type="radio"
+                    name="mode"
+                    id="auto-mode"
+                    checked
+                >
+
+                Automatic
+
+            </label>
+
+            <br><br>
+
+            <label>
+
+                <input
+                    type="radio"
+                    name="mode"
+                    id="manual-mode"
+                >
+
+                Manual Override
+
+            </label>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>Manual Controls</h2>
+
+            <hr>
+
+            <div class="control-grid">
+
+                <button id="forward" disabled>⬆</button>
+
+                <button id="left" disabled>⬅</button>
+
+                <button id="stop" disabled>■</button>
+
+                <button id="right" disabled>➡</button>
+
+                <button id="backward" disabled>⬇</button>
+
+                <button id="rotate-left" disabled>↺</button>
+
+                <button id="rotate-right" disabled>↻</button>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>Emergency Controls</h2>
+
+            <hr>
+
+            <button id="emergency-stop">
+
+                🟥 Emergency Stop
+
+            </button>
+
+            <button id="reset-robot">
+
+                🔄 Reset Robot
+
+            </button>
+
+            <button id="return-depot">
+
+                ⚡ Return To Depot
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================= -->
+    <!-- Right Panel -->
+    <!-- ================================================= -->
+
+    <section class="right-panel">
+
+        <div class="card">
+
+            <h2>Live Activity Log</h2>
+
+            <hr>
+
+            <div id="activity-log">
+
+                <p>10:20 Robot Ready</p>
+
+                <p>10:21 Waiting for Order...</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>Warehouse Status</h2>
+
+            <hr>
+
+            <table>
+
+                <tr>
+
+                    <td>Depot</td>
+
+                    <td id="depot-status">✅</td>
+
+                </tr>
+
+                <tr>
+
+                    <td>Shelf</td>
+
+                    <td id="shelf-status">⚪</td>
+
+                </tr>
+
+                <tr>
+
+                    <td>Packing</td>
+
+                    <td id="packing-status">⚪</td>
+
+                </tr>
+
+                <tr>
+
+                    <td>Charging</td>
+
+                    <td id="charging-status">⚪</td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<script
+    src="{{ url_for('static', filename='js/robot_control.js') }}"
+></script>
+
+</body>
+
+</html>

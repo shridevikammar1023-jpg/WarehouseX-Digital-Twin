@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WarehouseX Reports</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+
+</head>
+
+<body>
+
+    <header class="page-header">
+
+        <div>
+            <h1>Reports</h1>
+            <p>Filter, download and print order and inventory reports</p>
+        </div>
+
+        <div class="header-actions no-print">
+            <a href="{{ url_for('analytics') }}" class="button secondary">Analytics</a>
+            <a href="{{ url_for('home') }}" class="back-button">Back to Warehouse</a>
+        </div>
+
+    </header>
+
+
+    <main class="page-container">
+
+        <p id="page-message" class="page-message"></p>
+
+        <!-- Report type tabs -->
+
+        <div class="tabs no-print" role="tablist">
+            <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="orders">Orders Report</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-tab="inventory">Inventory Report</button>
+        </div>
+
+
+        <!-- ================= Orders report ================= -->
+
+        <section id="tab-orders" class="tab-panel">
+
+            <div class="panel no-print">
+
+                <form id="orders-filter" class="filter-row">
+
+                    <div class="form-group">
+                        <label for="start-date">From</label>
+                        <input type="date" id="start-date">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="end-date">To</label>
+                        <input type="date" id="end-date">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status-filter">Status</label>
+                        <select id="status-filter">
+                            <option value="">All statuses</option>
+                            <option>Pending</option>
+                            <option>In Progress</option>
+                            <option>Packing</option>
+                            <option>Completed</option>
+                            <option>Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="priority-filter">Priority</label>
+                        <select id="priority-filter">
+                            <option value="">All priorities</option>
+                            <option>Low</option>
+                            <option>Medium</option>
+                            <option>High</option>
+                            <option>Urgent</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="button">Run Report</button>
+
+                </form>
+
+            </div>
+
+            <div class="panel report-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Orders Report</h2>
+                        <p id="orders-report-range">All dates</p>
+                    </div>
+
+                    <div class="header-actions no-print">
+                        <a id="orders-csv" class="button secondary" href="#">Download CSV</a>
+                        <button type="button" class="button secondary print-btn">Print / Save PDF</button>
+                    </div>
+
+                </div>
+
+                <div class="report-summary" id="orders-summary"></div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Item</th>
+                                <th>Shelf</th>
+                                <th class="number">Qty</th>
+                                <th>Robot</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Completed</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-report-body">
+                            <tr><td colspan="9" class="empty-message">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= Inventory report ================= -->
+
+        <section id="tab-inventory" class="tab-panel" hidden>
+
+            <div class="panel no-print">
+
+                <div class="filter-row">
+
+                    <div class="form-group">
+                        <label for="block-filter">Block</label>
+                        <select id="block-filter">
+                            <option value="">All blocks</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="level-filter">Stock level</label>
+                        <select id="level-filter">
+                            <option value="">All levels</option>
+                            <option value="low">Low and critical only</option>
+                            <option value="critical">Critical only</option>
+                        </select>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="panel report-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Inventory Report</h2>
+                        <p id="inventory-report-note"></p>
+                    </div>
+
+                    <div class="header-actions no-print">
+                        <button type="button" id="inventory-csv" class="button secondary">Download CSV</button>
+                        <button type="button" class="button secondary print-btn">Print / Save PDF</button>
+                    </div>
+
+                </div>
+
+                <div class="report-summary" id="inventory-summary"></div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Shelf</th>
+                                <th>Block</th>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Pick Priority</th>
+                                <th class="number">Stock</th>
+                                <th>Level</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-report-body"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+        <p class="print-footer">Generated by WarehouseX on <span id="generated-at"></span></p>
+
+    </main>
+
+
+    <script type="module" src="{{ url_for('static', filename='js/reports.js') }}"></script>
+
+</body>
+
+</html>

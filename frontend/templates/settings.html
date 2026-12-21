@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WarehouseX Settings</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+
+</head>
+
+<body>
+
+    <header class="page-header">
+
+        <div>
+            <h1>Settings</h1>
+            <p>Configure stock alerts, orders, robots and dashboards</p>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-button">Back to Warehouse</a>
+
+    </header>
+
+
+    <main class="page-container settings-container">
+
+        <p id="page-message" class="page-message"></p>
+
+        <form id="settings-form" novalidate>
+
+            <!-- Inventory -->
+
+            <section class="panel">
+
+                <h2>Inventory</h2>
+
+                <div class="settings-grid">
+
+                    <div class="form-group">
+                        <label for="low_stock_threshold">Low stock threshold (units)</label>
+                        <input type="number" id="low_stock_threshold" name="low_stock_threshold" min="0" max="1000" required>
+                        <span class="hint">
+                            A shelf with this many units or fewer is marked <b>Low</b>.
+                            Half of it or fewer is <b>Critical</b>.
+                            Used by the Warehouse Map, Analytics and Reports.
+                        </span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Orders -->
+
+            <section class="panel">
+
+                <h2>Orders</h2>
+
+                <div class="settings-grid">
+
+                    <div class="form-group">
+                        <label for="default_priority">Default priority for new orders</label>
+                        <select id="default_priority" name="default_priority">
+                            <option>Low</option>
+                            <option>Medium</option>
+                            <option>High</option>
+                            <option>Urgent</option>
+                        </select>
+                        <span class="hint">Pre-selected in the Create Order form.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="completed_retention_days">Keep completed orders for (days)</label>
+                        <input type="number" id="completed_retention_days" name="completed_retention_days" min="0" max="365" required>
+                        <span class="hint">
+                            Completed orders older than this are deleted automatically.
+                            Enter 0 to keep them forever.
+                        </span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Robots -->
+
+            <section class="panel">
+
+                <h2>Robots</h2>
+
+                <div class="form-group">
+                    <label for="robot-input">Robot fleet</label>
+
+                    <div class="robot-list" id="robot-list" aria-live="polite"></div>
+
+                    <div class="robot-add">
+                        <input type="text" id="robot-input" maxlength="50" placeholder="e.g. AMR-02">
+                        <button type="button" id="add-robot-btn" class="button secondary">Add Robot</button>
+                    </div>
+
+                    <span class="hint">These robots appear in the "Assign Robot" list and drive in the 3D warehouse (the first 8 are shown).</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="trip_capacity">Max orders per robot trip</label>
+                    <input type="number" id="trip_capacity" name="trip_capacity" min="1" max="10" required>
+                    <span class="hint">A robot picks up to this many orders in one trip, visiting the shelves in the shortest order, then delivers them all at once. New orders join a trip that is already under way when that is shorter than a separate trip.</span>
+                </div>
+
+            </section>
+
+
+            <!-- Dashboards -->
+
+            <section class="panel">
+
+                <h2>Dashboards</h2>
+
+                <div class="settings-grid">
+
+                    <div class="form-group">
+                        <label for="refresh_seconds">Auto-refresh interval (seconds)</label>
+                        <input type="number" id="refresh_seconds" name="refresh_seconds" min="5" max="3600" required>
+                        <span class="hint">How often the Warehouse Map and Analytics reload order data.</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <div class="settings-actions">
+                <button type="button" id="reset-btn" class="button secondary">Reset to Defaults</button>
+                <button type="submit" id="save-btn" class="button">Save Settings</button>
+            </div>
+
+        </form>
+
+
+        <!-- System status -->
+
+        <section class="panel">
+
+            <h2>System</h2>
+
+            <dl class="system-list">
+                <dt>Database</dt>
+                <dd id="db-status"><span class="badge neutral">Checking…</span></dd>
+                <dt>Connection test</dt>
+                <dd><a href="/test-db" target="_blank" rel="noopener">Open /test-db</a></dd>
+            </dl>
+
+        </section>
+
+    </main>
+
+
+    <script type="module" src="{{ url_for('static', filename='js/settings.js') }}"></script>
+
+</body>
+
+</html>

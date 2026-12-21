@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WarehouseX Analytics</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+
+</head>
+
+<body>
+
+    <header class="page-header">
+
+        <div>
+            <h1>Analytics</h1>
+            <p>Order performance, robot workload and inventory health</p>
+        </div>
+
+        <div class="header-actions">
+            <a href="{{ url_for('reports') }}" class="button secondary">Reports</a>
+            <a href="{{ url_for('home') }}" class="back-button">Back to Warehouse</a>
+        </div>
+
+    </header>
+
+
+    <main class="page-container">
+
+        <p id="page-message" class="page-message"></p>
+
+
+        <!-- KPI tiles -->
+
+        <section class="summary-grid five">
+
+            <div class="summary-card">
+                <span>Total Orders</span>
+                <strong id="kpi-total">–</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Active Orders</span>
+                <strong id="kpi-active">–</strong>
+                <small>Pending, in progress or packing</small>
+            </div>
+
+            <div class="summary-card">
+                <span>Completion Rate</span>
+                <strong id="kpi-rate">–</strong>
+                <small id="kpi-rate-note"></small>
+            </div>
+
+            <div class="summary-card">
+                <span>Avg. Completion Time</span>
+                <strong id="kpi-time">–</strong>
+                <small>From created to completed</small>
+            </div>
+
+            <div class="summary-card">
+                <span>Units Ordered</span>
+                <strong id="kpi-units">–</strong>
+            </div>
+
+        </section>
+
+
+        <!-- Orders over time -->
+
+        <section class="panel">
+
+            <div class="panel-heading">
+
+                <div>
+                    <h2 class="chart-title">Orders Created per Day</h2>
+                    <p id="per-day-subtitle">Last 14 days</p>
+                </div>
+
+                <div class="filter-row">
+                    <div class="form-group">
+                        <label for="days-select">Period</label>
+                        <select id="days-select">
+                            <option value="7">Last 7 days</option>
+                            <option value="14" selected>Last 14 days</option>
+                            <option value="30">Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                        </select>
+                    </div>
+                    <button type="button" id="refresh-btn" class="button secondary">Refresh</button>
+                </div>
+
+            </div>
+
+            <div id="chart-per-day"></div>
+
+        </section>
+
+
+        <h2 class="section-title">Orders</h2>
+
+        <section class="panel-grid">
+
+            <div class="panel">
+                <h2 class="chart-title">Orders by Status</h2>
+                <p class="chart-subtitle">Number of orders, all time</p>
+                <div id="chart-status"></div>
+            </div>
+
+            <div class="panel">
+                <h2 class="chart-title">Orders by Priority</h2>
+                <p class="chart-subtitle">Number of orders, all time</p>
+                <div id="chart-priority"></div>
+            </div>
+
+            <div class="panel">
+                <h2 class="chart-title">Orders per Robot</h2>
+                <p class="chart-subtitle">Number of orders assigned to each robot</p>
+                <div id="chart-robot"></div>
+            </div>
+
+            <div class="panel">
+                <h2 class="chart-title">Most Ordered Items</h2>
+                <p class="chart-subtitle">Total units ordered, top 8 items</p>
+                <div id="chart-items"></div>
+            </div>
+
+        </section>
+
+
+        <h2 class="section-title">Inventory</h2>
+
+        <section class="panel-grid">
+
+            <div class="panel">
+                <h2 class="chart-title">Stock by Block</h2>
+                <p class="chart-subtitle">Total units on the shelves of each block</p>
+                <div id="chart-block"></div>
+            </div>
+
+            <div class="panel">
+                <h2 class="chart-title">Stock by Category</h2>
+                <p class="chart-subtitle">Total units per product category</p>
+                <div id="chart-category"></div>
+            </div>
+
+        </section>
+
+        <section class="panel" style="margin-top: 24px;">
+
+            <div class="panel-heading">
+                <div>
+                    <h2 class="chart-title">Shelves Needing Restock</h2>
+                    <p id="restock-subtitle">Shelves at or below the low stock threshold</p>
+                </div>
+                <a href="{{ url_for('warehouse_map') }}" class="button secondary">View on Map</a>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Shelf</th>
+                            <th>Item</th>
+                            <th>Category</th>
+                            <th class="number">Stock</th>
+                            <th>Level</th>
+                        </tr>
+                    </thead>
+                    <tbody id="restock-body"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script type="module" src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+
+</body>
+
+</html>

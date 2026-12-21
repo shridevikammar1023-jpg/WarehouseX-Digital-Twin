@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>WarehouseX Shelf Details</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/shelf_details.css') }}"
+    >
+
+</head>
+
+<body>
+
+    <!-- ========================================= -->
+    <!-- Page Header -->
+    <!-- ========================================= -->
+
+    <header class="page-header">
+
+        <div class="header-content">
+
+            <h1>Shelf Details</h1>
+
+            <p>
+                View inventory and warehouse location information
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('inventory') }}"
+            class="back-button"
+        >
+            ← Back to Inventory
+        </a>
+
+    </header>
+
+
+    <!-- ========================================= -->
+    <!-- Main Shelf Details Content -->
+    <!-- ========================================= -->
+
+    <main class="details-container">
+
+        <section class="details-card">
+
+            <div class="card-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        Selected Warehouse Shelf
+                    </span>
+
+                    <h2 id="shelf-title">
+                        Shelf {{ shelf_id }}
+                    </h2>
+
+                </div>
+
+                <div
+                    id="header-status"
+                    class="header-status"
+                >
+                    Loading...
+                </div>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- Shelf Information Grid -->
+            <!-- ================================= -->
+
+            <div class="details-grid">
+
+                <div class="detail-box">
+
+                    <span>Shelf ID</span>
+
+                    <strong id="shelf-id">
+                        {{ shelf_id }}
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>Block</span>
+
+                    <strong id="block">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>Item</span>
+
+                    <strong id="item-name">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>Category</span>
+
+                    <strong id="category">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>Priority</span>
+
+                    <strong id="priority">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>Stock Quantity</span>
+
+                    <strong id="stock">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>Inventory Status</span>
+
+                    <strong id="status">
+                        Loading...
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <span>Warehouse Position</span>
+
+                    <strong id="position">
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- Locate Shelf Button -->
+            <!-- ================================= -->
+
+            <div class="button-container">
+
+                <button
+                    type="button"
+                    id="locate-btn"
+                    disabled
+                >
+                    📍 Locate Shelf in 3D Warehouse
+                </button>
+
+                <p class="button-description">
+                    Open the digital twin and highlight this shelf.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ========================================= -->
+    <!-- Shelf Details JavaScript -->
+    <!-- ========================================= -->
+
+    <script
+        type="module"
+        src="{{ url_for('static', filename='js/shelf_details.js') }}"
+    >
+    </script>
+
+</body>
+
+</html>
