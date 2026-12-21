@@ -6,8 +6,49 @@ orders across the whole fleet, **Held-Karp** dynamic programming finds the short
 each trip, and **space-time A\*** plans collision-free paths. The genetic answer is compared live
 against a greedy baseline, and the metres saved are shown on the dashboard.
 
-Built with Flask, MySQL and Three.js. Every page shares one dark, dashboard-style design: a sticky
-top bar with navigation, KPI cards, and clean tables and forms.
+Built with Flask, MySQL and Three.js, with a white-and-blue enterprise design: navy sidebar
+navigation, KPI cards, and clean tables and forms on every page.
+
+## Purpose
+
+A **digital twin** is a live virtual copy of a real system. WarehouseX is a digital twin of an
+automated warehouse: shelves, stock, orders, pack stations and a fleet of autonomous mobile robots
+(AMRs) all live in one model that updates in real time.
+
+Its purpose is to let a warehouse **plan, test and run robot operations in software first**:
+decide which robot should pick which orders, in what sequence, along which path, without
+collisions, and show the result to operators on one screen.
+
+## Why it is useful
+
+- **Robots travel less.** Instead of sending a robot per order, the genetic algorithm groups orders
+  across the whole fleet and Held-Karp finds the shortest shelf sequence for each trip. In testing,
+  80 orders needed 36% fewer metres than the usual greedy method. Fewer metres means faster
+  deliveries, less battery use and less wear on the robots.
+- **It is safe by design.** Space-time A\* plans every robot's path in space and time, so robots
+  keep at least 2.4 m apart, and a safety stop and an emergency-stop button are built in.
+- **Decisions are explainable.** The Route Optimization page shows, per robot, the orders taken,
+  the route chosen, the distance driven, and the genetic algorithm against the greedy answer, so
+  managers can see *why* the system made each decision instead of trusting a black box.
+- **Everything is in one place.** Stock levels, orders, a 2D floor map, a 3D live view, analytics
+  and printable reports share the same data.
+- **No risk to real operations.** New layouts, fleet sizes, trip capacities or order volumes can be
+  tried in the twin before changing anything on the warehouse floor.
+
+## How it helps industry
+
+| Industry | How WarehouseX helps |
+|---|---|
+| **E-commerce and retail fulfilment** | Handles bursts of small orders (sales, festivals) by batching them across robots, so more orders ship per hour with the same fleet. |
+| **Third-party logistics (3PL)** | Plans robot work for several clients in one building and gives reports and KPIs to share with customers. |
+| **Manufacturing and spare-parts stores** | Robots bring parts to the line in the shortest order; low-stock alerts flag parts before they run out. |
+| **Pharmacy and FMCG distribution** | Urgent orders are always dispatched first; full order history supports audits. |
+| **Warehouse automation planning** | Before buying robots, a company can test how many AMRs it needs and what layout works, using the twin instead of a pilot on the floor. |
+| **Education and research** | A working, visual example of genetic algorithms, dynamic programming and multi-robot path planning on a real-world problem. |
+
+The direct business gains are **shorter travel distance, faster order completion, lower energy
+and maintenance cost, safer robot traffic, and better visibility** for managers, the same goals
+industrial warehouse-management and fleet-control systems are built for.
 
 **Highlights**
 - Genetic algorithm fleet allocation (population 60, tournament selection, crossover, mutation, elitism):
