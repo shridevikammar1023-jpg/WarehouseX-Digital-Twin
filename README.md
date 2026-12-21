@@ -73,9 +73,9 @@ Measured in the browser on the 80 m × 60 m layout with 8 robots:
 |---|---|---|---|
 | 80 unassigned orders | 1,835 m | 1,171 m | **36%** |
 | 96 random orders | 1,842 m | 1,431 m | **22%** |
-| 60 random fleets (rule check) | | | 0 rule violations; better in 60 / 60 cases, 34.6% on average |
+| 60 random fleets, 5 repeated runs | | | 0 rule violations, never worse than greedy; better in 59–60 of 60 fleets, **28–39%** shorter on average |
 
-- Held-Karp matched brute force on 40 / 40 random trips: 10 stops in about 0.6 ms, 12 stops in about 2.8 ms
+- Held-Karp matched brute force on 40 / 40 random trips: 10 stops in about 0.5 ms, 12 stops in about 2.5 ms
 - 96 orders delivered in about 3 minutes, closest approach 2.5 m, **0 collisions**
 - Batching saved about **76%** of the driving compared with one trip per order (2,398 m driven for 96 packs, 25 m per pack)
 
