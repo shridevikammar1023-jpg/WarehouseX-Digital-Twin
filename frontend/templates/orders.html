@@ -18,6 +18,8 @@
     >
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/light.css') }}">
 </head>
 
 <body>
@@ -27,7 +29,7 @@
     <!-- ========================================= -->
 
     {% set active = 'orders' %}
-{% include '_topbar.html' %}
+{% include '_sidebar.html' %}
 
 <header class="page-header">
 

@@ -47,7 +47,7 @@ const scene =
 
 scene.background =
     new THREE.Color(
-        0x0b1320
+        0xdbe4ef
     );
 
 

@@ -11,6 +11,8 @@
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/light.css') }}">
 </head>
 
 <body>
@@ -19,30 +21,8 @@
      Top bar
      ========================================================= -->
 
-<header class="topbar">
-
-    <a class="brand" href="{{ url_for('home') }}" aria-label="WarehouseX home">
-        <span class="brand-mark" aria-hidden="true">X</span>
-        <span class="brand-text">
-            <b>WarehouseX</b>
-            <small>Autonomous Warehouse Digital Twin</small>
-        </span>
-    </a>
-
-    <nav class="topnav" aria-label="Pages">
-        <a href="{{ url_for('home') }}" class="active" aria-current="page">Dashboard</a>
-        <a href="{{ url_for('route_optimization') }}" target="warehousex-routes" id="open-routes" title="Opens in its own window: keep it next to this one so the robots keep running">Route Optimization ↗</a>
-        <a href="{{ url_for('inventory') }}">Inventory</a>
-        <a href="{{ url_for('orders') }}">Orders</a>
-        <a href="{{ url_for('warehouse_map') }}">Warehouse Map</a>
-        <a href="{{ url_for('analytics') }}">Analytics</a>
-        <a href="{{ url_for('reports') }}">Reports</a>
-        <a href="{{ url_for('settings') }}">Settings</a>
-    </nav>
-
-    <span class="live-pill"><span class="live-dot" aria-hidden="true"></span>Live</span>
-
-</header>
+{% set active = 'home' %}
+{% include '_sidebar.html' %}
 
 
 <main class="app">
@@ -236,15 +216,8 @@
             setTimeout(() => document.querySelector(".manual-pad").scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
         });
 
-        // Route Optimization opens in its own window beside this one.
-        // Browsers put hidden tabs to sleep, which would stop the robots;
-        // a separate window stays awake while it is visible.
-        document.getElementById("open-routes").addEventListener("click", event => {
-            const w = Math.round(screen.availWidth / 2);
-            const opened = window.open(event.currentTarget.href, "warehousex-routes",
-                `popup,width=${w},height=${screen.availHeight},left=${screen.availWidth - w},top=0`);
-            if (opened) { event.preventDefault(); opened.focus(); }
-        });
+        // (Route Optimization opens in its own window: handled by the sidebar.
+        // Browsers put hidden tabs to sleep, which would stop the robots.)
 
         const card = document.getElementById("viewer-card");
         document.getElementById("viewer-fullscreen").addEventListener("click", () => {

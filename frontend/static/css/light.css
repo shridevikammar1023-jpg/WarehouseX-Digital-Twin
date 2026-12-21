@@ -1,0 +1,498 @@
+/* =====================================================
+   WarehouseX · Light theme (white + blue)
+   Loaded LAST on every page. Redefines the colour tokens
+   the other stylesheets use, then fixes the few colours
+   that were written for a dark background.
+   ===================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* style.css (Dashboard, Route Optimization) */
+    --bg: #f3f6fa;
+    --bg-2: #eef2f7;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #eef2f7;
+    --line: #e2e8f0;
+    --line-2: #cbd5e1;
+    --text: #0f172a;
+    --text-2: #334155;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-2: #1d4ed8;
+    --good: #16a34a;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 16px rgba(15, 23, 42, 0.06);
+
+    /* theme.css (inner pages) */
+    --brand: #2563eb;
+    --brand-2: #1d4ed8;
+    --on-brand: #ffffff;
+    --good-ink: #16a34a;
+    --warn-ink: #d97706;
+    --danger-ink: #dc2626;
+    --inset: #ffffff;
+    --page: var(--bg);
+    --panel: #ffffff;
+    --card: #ffffff;
+    --border: var(--line);
+    --border-strong: var(--line-2);
+    --text-soft: var(--text-2);
+    --text-muted: var(--muted);
+    --series-1: #2563eb;
+    --grid: #e2e8f0;
+    --axis: #94a3b8;
+}
+
+body {
+    color: var(--text);
+    background:
+        radial-gradient(1100px 500px at 90% -10%, rgba(37, 99, 235, 0.07), transparent 60%),
+        var(--bg);
+    background-attachment: fixed;
+}
+
+:focus-visible {
+    outline-color: #2563eb;
+}
+
+
+/* ---------- Surfaces ---------- */
+
+.kpi,
+.summary-card,
+.detail-box,
+.panel,
+.panel-block,
+.orders-panel,
+.inventory-panel,
+.details-card,
+.order-card,
+.route-panel,
+.side-panel > section,
+.details-panel {
+    background: #ffffff !important;
+    border-color: var(--line) !important;
+    box-shadow: var(--shadow) !important;
+}
+
+.summary-card:hover,
+.detail-box:hover {
+    border-color: #bfdbfe !important;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.10) !important;
+}
+
+.card-heading h2,
+.modal-header h2,
+.section-title,
+.panel-title h2 {
+    color: var(--text);
+}
+
+.modal-header p,
+.button-description,
+.empty-message {
+    color: var(--muted);
+}
+
+.details-panel h3 {
+    color: var(--text-2);
+}
+
+
+/* ---------- Tables ---------- */
+
+.table-wrapper {
+    background: #ffffff;
+}
+
+th,
+.route-panel th {
+    color: #475569;
+    background: #f1f5f9;
+}
+
+td {
+    color: var(--text-2);
+}
+
+tbody tr:hover,
+.clickable-row:hover {
+    background: #f1f6ff;
+}
+
+td a,
+.panel a:not([class]) {
+    color: #1d4ed8;
+}
+
+
+/* ---------- Buttons and forms ---------- */
+
+.button,
+.primary-button,
+.action-button,
+#create-order-btn,
+#locate-btn {
+    color: #ffffff;
+}
+
+.button:hover,
+.primary-button:hover,
+.action-button:hover,
+#create-order-btn:hover,
+#locate-btn:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.button.secondary,
+.back-button,
+.secondary-button {
+    color: #1e3a8a;
+    background: #ffffff;
+    border-color: #cbd5e1;
+}
+
+.button.secondary:hover,
+.back-button:hover,
+.secondary-button:hover {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+#locate-btn:disabled,
+.button:disabled,
+.primary-button:disabled {
+    color: #94a3b8;
+    background: #e2e8f0;
+}
+
+.delete-button:disabled {
+    color: #94a3b8;
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+}
+
+.close-button {
+    color: #334155;
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.close-button:hover {
+    background: #eef2f7;
+}
+
+input,
+select,
+textarea,
+.form-group input,
+.form-group select,
+.panel-actions input,
+.panel-heading input {
+    color: var(--text);
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color-scheme: light;
+}
+
+input::placeholder {
+    color: #94a3b8;
+}
+
+.form-group input[readonly] {
+    color: #64748b;
+    background: #f1f5f9;
+}
+
+.form-group label,
+.panel-actions .show-delivered {
+    color: var(--text-2);
+}
+
+.form-message.error { color: #b91c1c; }
+.form-message.success { color: #15803d; }
+
+.modal-overlay {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.modal-card {
+    background: #ffffff;
+    border-color: var(--line);
+}
+
+.robot-chip button {
+    color: #334155;
+    background: #e2e8f0;
+}
+
+.tooltip {
+    color: #334155;
+    background: #ffffff;
+    border-color: #cbd5e1;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.15);
+}
+
+.tooltip strong {
+    color: #0f172a;
+}
+
+
+/* ---------- Badges (darker ink on light tints) ---------- */
+
+.priority-badge.very-high,
+.priority-badge.urgent,
+.stock-badge.low-stock,
+.badge.critical,
+.header-status.out-of-stock,
+.header-status.not-found {
+    color: #b91c1c;
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.priority-badge.high {
+    color: #c2410c;
+    background: #fff7ed;
+    border-color: #fed7aa;
+}
+
+.priority-badge.medium,
+.status-badge.pending,
+.badge.warning,
+.header-status.low-stock {
+    color: #a16207;
+    background: #fefce8;
+    border-color: #fde68a;
+}
+
+.priority-badge.low,
+.stock-badge.available,
+.status-badge.completed,
+.badge.good,
+.header-status.available {
+    color: #15803d;
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.status-badge.in-progress {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+.badge.neutral {
+    color: #475569;
+    background: #f1f5f9;
+}
+
+.status-available { color: #15803d !important; }
+.status-low-stock { color: #b45309 !important; }
+.status-out-of-stock { color: #b91c1c !important; }
+
+
+/* ---------- Reports tabs, Route page tabs ---------- */
+
+.tabs {
+    background: #ffffff;
+    border-color: var(--line);
+}
+
+.tab {
+    color: #475569;
+}
+
+.tab.active {
+    color: #1d4ed8;
+    background: #eff6ff;
+    box-shadow: inset 0 0 0 1px #bfdbfe;
+}
+
+
+/* ---------- Dashboard ---------- */
+
+.kpi b[data-ok="true"] { color: #15803d; }
+.kpi b[data-ok="false"] { color: #b91c1c; }
+
+.viewer-card {
+    background: #e6edf5;
+}
+
+.chip,
+.viewer-overlay.hint,
+.icon-button {
+    color: #1e293b;
+    background: rgba(255, 255, 255, 0.9);
+    border-color: #d6dee8;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.icon-button:hover {
+    color: #ffffff;
+    background: #2563eb;
+}
+
+.fleet-item {
+    background: #ffffff;
+}
+
+.fleet-item:hover {
+    background: #f8fafc;
+}
+
+.fleet-item.selected {
+    background: #eff6ff;
+    border-color: #3b82f6;
+}
+
+.status-badge {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+.status-badge[data-tone="idle"] {
+    color: #475569;
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+}
+
+.status-badge[data-tone="warn"] {
+    color: #a16207;
+    background: #fefce8;
+    border-color: #fde68a;
+}
+
+.status-badge[data-tone="danger"] {
+    color: #b91c1c;
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.compact-mode-option.active {
+    color: #ffffff;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.compact-control-button.stop {
+    color: #b91c1c;
+}
+
+.compact-control-button:hover:not(:disabled) {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.compact-control-button:active:not(:disabled) {
+    color: #ffffff;
+}
+
+.safety-actions {
+    box-shadow: 0 -10px 24px rgba(243, 246, 250, 0.9);
+}
+
+
+/* ---------- Route Optimization page ---------- */
+
+.route-safety-badge.ok {
+    color: #15803d;
+    background: #f0fdf4;
+}
+
+.route-safety-badge.bad {
+    color: #b91c1c;
+    background: #fef2f2;
+}
+
+.route-panel td.saved {
+    color: #15803d;
+}
+
+.route-bar {
+    background: #94a3b8;
+}
+
+.ga-used.ga {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.ga-used.greedy {
+    color: #475569;
+    background: #f1f5f9;
+}
+
+.live-banner.live {
+    color: #166534;
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.live-banner.stale {
+    color: #92400e;
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+
+.live-banner a {
+    color: #1d4ed8;
+}
+
+.route-fleet tbody tr.selected,
+.run-summary tbody tr.selected,
+.route-legs tr.current td {
+    background: #eff6ff;
+}
+
+
+/* ---------- Warehouse map (SVG) ---------- */
+
+.map-frame {
+    background: #f8fafc;
+    border-color: var(--line);
+}
+
+.map-tools,
+.map-hint {
+    color: #334155;
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+}
+
+.map-tools button {
+    color: #334155;
+}
+
+.map-tools button:hover {
+    color: #ffffff;
+    background: #2563eb;
+}
+
+.legend-ring::before {
+    border-color: #0f172a;
+}
+
+.map-floor { fill: #eef2f7; stroke: #94a3b8; }
+.map-aisle { fill: #e2e8f0; }
+.map-aisle-line { stroke: #d97706; opacity: 0.45; }
+.map-block { fill: #ffffff; stroke: #cbd5e1; }
+.map-block-label { fill: #475569; }
+.map-shelf rect.body { stroke: #ffffff; }
+.map-shelf rect.ring { stroke: #0f172a; }
+.map-shelf.selected rect.ring,
+.map-shelf:focus rect.ring { stroke: #2563eb; }
+
+.map-station text { fill: #1e293b; }
+.map-station.depot rect { fill: #eef2ff; stroke: #64748b; }
+.map-station.charging rect { fill: #dcfce7; stroke: #16a34a; }
+.map-station.packing rect { fill: #fef3c7; stroke: #d97706; }
+.map-station.inbound rect { fill: #f1f5f9; stroke: #64748b; }
+.map-station.conveyor rect { fill: #e2e8f0; stroke: #94a3b8; }
+.map-drop { stroke: #d97706; }
+.map-route-dot { stroke: #ffffff; }

@@ -10,17 +10,18 @@
 
 :root {
     /* Dashboard tokens */
-    --bg: #070f1c;
-    --surface: #101d31;
-    --surface-2: #142540;
-    --surface-3: #1a2e4d;
-    --line: #22344c;
-    --line-2: #2d4361;
-    --text: #f2f6fb;
-    --text-2: #c3cfdd;
-    --muted: #8a9db4;
-    --brand: #338ced;
-    --brand-2: #5aa6ff;
+    --bg: #0b0d10;
+    --surface: #14171c;
+    --surface-2: #1a1e24;
+    --surface-3: #21262e;
+    --line: #262b33;
+    --line-2: #343a45;
+    --text: #f4f5f7;
+    --text-2: #c9ced6;
+    --muted: #8b929c;
+    --brand: #2563eb;
+    --brand-2: #3b82f6;
+    --on-brand: #ffffff;
     --good-ink: #2fbf71;
     --warn-ink: #e7a33e;
     --danger-ink: #eb5757;
@@ -34,14 +35,19 @@
     --page: var(--bg);
     --panel: var(--surface);
     --card: var(--surface-2);
-    --inset: #0a1525;
+    --inset: #0d0f13;
     --border: var(--line);
     --border-strong: var(--line-2);
     --accent: var(--brand-2);
     --button: var(--brand);
-    --button-hover: #4b9cf2;
+    --button-hover: #3b82f6;
     --text-soft: var(--text-2);
     --text-muted: var(--muted);
+
+    /* Charts and the map follow the accent */
+    --series-1: #2563eb;
+    --grid: #262b33;
+    --axis: #3a414c;
 }
 
 body {
@@ -49,7 +55,7 @@ body {
     font-family: var(--font);
     color: var(--text);
     background:
-        radial-gradient(1200px 600px at 85% -10%, rgba(51, 140, 237, 0.12), transparent 60%),
+        radial-gradient(1200px 600px at 85% -10%, rgba(37, 99, 235, 0.12), transparent 60%),
         radial-gradient(900px 500px at -10% 10%, rgba(47, 191, 113, 0.06), transparent 60%),
         var(--bg);
     background-attachment: fixed;
@@ -82,7 +88,7 @@ textarea {
     gap: 28px;
     height: var(--topbar);
     padding: 0 28px;
-    background: rgba(7, 15, 28, 0.82);
+    background: rgba(11, 13, 16, 0.82);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
@@ -106,8 +112,8 @@ textarea {
     font-weight: 800;
     font-size: 20px;
     color: #ffffff;
-    background: linear-gradient(135deg, #338ced 0%, #6c5ce7 100%);
-    box-shadow: 0 6px 18px rgba(51, 140, 237, 0.45);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
 }
 
 .brand-text {
@@ -155,8 +161,8 @@ textarea {
 
 .topnav a.active {
     color: #ffffff;
-    background: rgba(51, 140, 237, 0.18);
-    box-shadow: inset 0 0 0 1px rgba(51, 140, 237, 0.45);
+    background: rgba(37, 99, 235, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.45);
 }
 
 .live-pill {
@@ -286,7 +292,7 @@ textarea {
     position: absolute;
     inset: 0 0 auto 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--brand), rgba(108, 92, 231, 0.8));
+    background: linear-gradient(90deg, var(--brand), rgba(14, 165, 233, 0.8));
     opacity: 0.85;
 }
 
@@ -333,7 +339,7 @@ textarea {
 .details-panel {
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: rgba(16, 29, 49, 0.92);
+    background: rgba(20, 23, 28, 0.92);
     box-shadow: var(--shadow);
 }
 
@@ -392,7 +398,7 @@ textarea {
 .table-wrapper {
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
-    background: rgba(7, 15, 28, 0.35);
+    background: rgba(11, 13, 16, 0.35);
 }
 
 table {
@@ -410,7 +416,7 @@ th {
     position: sticky;
     top: 0;
     color: var(--muted);
-    background: #0d1a2c;
+    background: #111418;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.7px;
@@ -427,7 +433,7 @@ tbody tr:last-child td {
 }
 
 tbody tr:hover {
-    background: rgba(51, 140, 237, 0.08);
+    background: rgba(37, 99, 235, 0.08);
 }
 
 .clickable-row {
@@ -436,6 +442,19 @@ tbody tr:hover {
 
 .empty-message {
     color: var(--muted);
+}
+
+
+td a,
+.panel a:not([class]) {
+    color: var(--brand-2);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+td a:hover,
+.panel a:not([class]):hover {
+    text-decoration: underline;
 }
 
 
@@ -457,14 +476,14 @@ tbody tr:hover {
     justify-content: center;
     gap: 8px;
     padding: 10px 16px;
-    color: #ffffff;
+    color: var(--on-brand);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background: var(--brand);
-    box-shadow: 0 6px 16px rgba(51, 140, 237, 0.25);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -475,9 +494,9 @@ tbody tr:hover {
 .action-button:hover,
 #create-order-btn:hover,
 #locate-btn:hover:not(:disabled) {
-    background: #4b9cf2;
+    background: #3b82f6;
     transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(51, 140, 237, 0.35);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
 }
 
 .button.secondary,
@@ -506,6 +525,7 @@ tbody tr:hover {
 
 .danger-button,
 .delete-button {
+    color: #ffffff;
     background: var(--danger-ink);
     box-shadow: 0 6px 16px rgba(235, 87, 87, 0.25);
 }
@@ -523,7 +543,7 @@ tbody tr:hover {
 #locate-btn:disabled,
 .button:disabled,
 .primary-button:disabled {
-    color: #7f90a6;
+    color: #7b828c;
     background: var(--surface-3);
     box-shadow: none;
     cursor: not-allowed;
@@ -569,11 +589,11 @@ input:focus,
 select:focus,
 textarea:focus {
     border-color: var(--brand);
-    box-shadow: 0 0 0 3px rgba(51, 140, 237, 0.18);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
 input::placeholder {
-    color: #6f8299;
+    color: #6b727c;
 }
 
 .form-group label {
@@ -641,8 +661,8 @@ input::placeholder {
 .tab.active {
     color: #ffffff;
     border: none;
-    background: rgba(51, 140, 237, 0.22);
-    box-shadow: inset 0 0 0 1px rgba(51, 140, 237, 0.5);
+    background: rgba(37, 99, 235, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.5);
 }
 
 

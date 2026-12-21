@@ -1,0 +1,66 @@
+{# Shared left sidebar. Set `active` before including: home, route_optimization, warehouse_map, orders, inventory, analytics, reports, settings #}
+{% set groups = [
+    ('Operations', [
+        ('home', 'Dashboard', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+        ('route_optimization', 'Route Optimization', '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h5a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h8"/>'),
+        ('warehouse_map', 'Warehouse Map', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>'),
+        ('orders', 'Orders', '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>'),
+    ]),
+    ('Stock', [
+        ('inventory', 'Inventory', '<path d="m3 7 9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>'),
+    ]),
+    ('Insights', [
+        ('analytics', 'Analytics', '<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8"/>'),
+        ('reports', 'Reports', '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'),
+    ]),
+    ('System', [
+        ('settings', 'Settings', '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),
+    ]),
+] %}
+<aside class="sidebar" aria-label="Main navigation">
+
+    <a class="side-brand" href="{{ url_for('home') }}" aria-label="WarehouseX home">
+        <span class="brand-mark" aria-hidden="true">X</span>
+        <span class="side-brand-text">
+            <b>WarehouseX</b>
+            <small>Digital Twin · WMS</small>
+        </span>
+    </a>
+
+    <nav class="sidenav">
+        {% for label, links in groups %}
+        <span class="sidenav-label">{{ label }}</span>
+        {% for endpoint, text, icon in links %}
+        <a href="{{ url_for(endpoint) }}"
+           title="{{ text }}"
+           {% if endpoint == 'route_optimization' %}target="warehousex-routes" class="open-routes{% if active == endpoint %} active{% endif %}"{% elif active == endpoint %}class="active"{% endif %}
+           {% if active == endpoint %}aria-current="page"{% endif %}>
+            <svg class="side-icon" viewBox="0 0 24 24" aria-hidden="true">{{ icon | safe }}</svg>
+            <span class="side-text">{{ text }}</span>
+            {% if endpoint == 'route_optimization' %}<span class="side-ext" aria-hidden="true">↗</span>{% endif %}
+        </a>
+        {% endfor %}
+        {% endfor %}
+    </nav>
+
+    <div class="side-status" role="status">
+        <span class="side-status-row"><span class="live-dot" aria-hidden="true"></span><span class="side-text">System online</span></span>
+        <span class="side-clock side-text" id="side-clock">--:--:--</span>
+    </div>
+
+</aside>
+<script>
+    (function () {
+        // Route Optimization opens in its own window beside the Dashboard.
+        document.querySelectorAll(".sidebar .open-routes").forEach(link => link.addEventListener("click", event => {
+            if (link.classList.contains("active")) return;
+            const w = Math.round(screen.availWidth / 2);
+            const opened = window.open(link.href, "warehousex-routes",
+                `popup,width=${w},height=${screen.availHeight},left=${screen.availWidth - w},top=0`);
+            if (opened) { event.preventDefault(); opened.focus(); }
+        }));
+        const clock = document.getElementById("side-clock");
+        const tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hour12: false }); };
+        tick(); setInterval(tick, 1000);
+    })();
+</script>

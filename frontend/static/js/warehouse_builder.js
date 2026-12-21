@@ -128,7 +128,7 @@ function createBuilding(scene) {
     // Yard outside the building
     const yard = new THREE.Mesh(
         new THREE.PlaneGeometry(FLOOR.width + 60, FLOOR.depth + 60),
-        new THREE.MeshStandardMaterial({ color: 0x121b29, roughness: 1 })
+        new THREE.MeshStandardMaterial({ color: 0xc3cdd9, roughness: 1 })
     );
     yard.rotation.x = -Math.PI / 2;
     yard.position.y = -0.02;
@@ -138,14 +138,14 @@ function createBuilding(scene) {
     // Polished concrete floor
     const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(FLOOR.width, FLOOR.depth),
-        new THREE.MeshStandardMaterial({ color: 0x2a3a50, roughness: 0.85 })
+        new THREE.MeshStandardMaterial({ color: 0xcfd6df, roughness: 0.85 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
     // 1 m grid
-    const grid = new THREE.GridHelper(FLOOR.width, FLOOR.width, 0x3b5578, 0x30455f);
+    const grid = new THREE.GridHelper(FLOOR.width, FLOOR.width, 0x8d99a8, 0xa9b4c2);
     grid.scale.z = FLOOR.depth / FLOOR.width;
     grid.position.y = 0.01;
     grid.material.transparent = true;
@@ -154,7 +154,7 @@ function createBuilding(scene) {
 
     // Walls (low enough to look over)
     const wallMaterial = new THREE.MeshStandardMaterial({
-        color: 0x1c2c44, roughness: 0.8, transparent: true, opacity: 0.92
+        color: 0x8592a3, roughness: 0.8, transparent: true, opacity: 0.92
     });
     const h = FLOOR.wallHeight * 0.55;
     const t = 0.4;
@@ -255,7 +255,7 @@ function createBuilding(scene) {
 function createFloorMarkings(scene) {
 
     const padMaterial = new THREE.MeshStandardMaterial({
-        color: 0x36557c, transparent: true, opacity: 0.35
+        color: 0x9fb0c6, transparent: true, opacity: 0.35
     });
 
     ZONES.forEach(zone => {
@@ -268,7 +268,7 @@ function createFloorMarkings(scene) {
 
         const label = makeLabelSprite(`ZONE ${zone.name} · ${zone.category}`, {
             width: 768, height: 128, font: "bold 52px Arial",
-            border: "#4da3ff", background: "rgba(10,20,35,0.92)", scale: [8.4, 1.4]
+            border: "#2563eb", background: "rgba(15,37,71,0.92)", scale: [8.4, 1.4]
         });
         label.position.set(zone.x, 5.2, zone.z);
         scene.add(label);
@@ -279,7 +279,7 @@ function createFloorMarkings(scene) {
     const lanes = [-37, -18.4, 0, 18.4, 37];        // x of the north-south aisles
 
     const laneMaterial = new THREE.MeshStandardMaterial({
-        color: 0x1a3b5e, transparent: true, opacity: 0.55
+        color: 0x3b82f6, transparent: true, opacity: 0.18
     });
 
     bands.forEach(z => {

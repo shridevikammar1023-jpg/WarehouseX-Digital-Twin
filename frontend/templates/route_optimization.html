@@ -11,6 +11,8 @@
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/light.css') }}">
 </head>
 
 <body>
@@ -19,30 +21,8 @@
      Top bar
      ========================================================= -->
 
-<header class="topbar">
-
-    <a class="brand" href="{{ url_for('home') }}" aria-label="WarehouseX home">
-        <span class="brand-mark" aria-hidden="true">X</span>
-        <span class="brand-text">
-            <b>WarehouseX</b>
-            <small>Autonomous Warehouse Digital Twin</small>
-        </span>
-    </a>
-
-    <nav class="topnav" aria-label="Pages">
-        <a href="{{ url_for('home') }}">Dashboard</a>
-        <a href="{{ url_for('route_optimization') }}" class="active" aria-current="page">Route Optimization</a>
-        <a href="{{ url_for('inventory') }}">Inventory</a>
-        <a href="{{ url_for('orders') }}">Orders</a>
-        <a href="{{ url_for('warehouse_map') }}">Warehouse Map</a>
-        <a href="{{ url_for('analytics') }}">Analytics</a>
-        <a href="{{ url_for('reports') }}">Reports</a>
-        <a href="{{ url_for('settings') }}">Settings</a>
-    </nav>
-
-    
-
-</header>
+{% set active = 'route_optimization' %}
+{% include '_sidebar.html' %}
 
 
 <main class="app">
