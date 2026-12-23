@@ -10,6 +10,16 @@ Built with Flask, MySQL and Three.js. It runs in a browser on one PC, with no cl
 
 ![Dashboard: live 3D warehouse with the robot fleet](docs/screenshots/dashboard.png)
 
+## ▶ Watch the demo
+
+A 4-minute narrated walkthrough: inventory, creating orders, **96 random orders**, the genetic
+algorithm assigning them to **all 8 robots**, robots picking and delivering with **0 collisions**,
+route optimization, the warehouse map, analytics, reports and settings.
+
+[![WarehouseX demo: click to watch the full video with voice](docs/demo/preview.gif)](https://github.com/shridevikammar1023-jpg/WarehouseX-Digital-Twin/raw/main/docs/demo/WarehouseX_demo.mp4)
+
+**[▶ Watch the full demo video with voice (MP4, 4 min)](https://github.com/shridevikammar1023-jpg/WarehouseX-Digital-Twin/raw/main/docs/demo/WarehouseX_demo.mp4)**
+
 ## Why WarehouseX?
 
 Warehouses are adding robots fast, but many still dispatch them with simple rules: "give the next
@@ -60,7 +70,7 @@ something goes wrong, nobody can see why the system chose what it did.
 | **Genetic algorithm allocation** | One gene per order. A population of 60 evolves with tournament selection, uniform crossover, move/swap mutation, capacity repair and elitism, seeded with the greedy plan. Both plans are measured exactly and the shorter one is used. |
 | **Route Optimization** | Opens beside the dashboard and updates twice a second. Shows a run summary per robot, each trip's optimized route against three simpler methods, the GA's convergence chart and decisions, a leg-by-leg route for one robot, and the safety record. |
 | **Warehouse Map** | 2D floor plan with live stock levels (green / amber / red), shelves with active orders, and the robot route to any shelf. Zoom, pan and full screen. |
-| **Orders** | Create orders with priority (Low → Urgent), auto or manual robot assignment, and status tracking from Pending to Packing. |
+| **Orders** | Create orders with priority (Low → Urgent), auto or manual robot assignment, and status tracking from Pending to Packing. **⚡ Random orders** creates 10–96 realistic orders from in-stock items in one click, to test the fleet. |
 | **Inventory** | 216 shelves in 12 zones with item, category, priority and stock; search; per-shelf detail page with "locate in 3D". |
 | **Analytics and Reports** | Orders per day, by status, priority and robot; top items; stock by zone; restock list. Filtered reports as CSV, or print / save as PDF. |
 | **Settings** | Low-stock threshold, default priority, robot fleet, orders per robot trip, and how long completed orders are kept. |

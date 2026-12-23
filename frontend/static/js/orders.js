@@ -800,3 +800,89 @@ window.addEventListener(
     "focus",
     refreshOrders
 );
+
+
+// =============================================
+// Random Orders (demo and fleet testing)
+// =============================================
+// Creates orders from random in-stock shelves, so the robot fleet
+// and the genetic algorithm can be tried with a realistic mix.
+
+const randomCountSelect =
+    document.getElementById("random-count");
+
+const randomOrdersButton =
+    document.getElementById("random-orders-btn");
+
+function pickPriority() {
+    // Roughly how priorities mix in a real order stream
+    const r = Math.random();
+    if (r < 0.08) return "Urgent";
+    if (r < 0.30) return "High";
+    if (r < 0.75) return "Medium";
+    return "Low";
+}
+
+async function createRandomOrders(count) {
+
+    const inStock =
+        inventory.filter(item => Number(item.stock) > 0);
+
+    // Different shelves, in random order
+    const shelves = [...inStock];
+    for (let i = shelves.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shelves[i], shelves[j]] = [shelves[j], shelves[i]];
+    }
+
+    const chosen = shelves.slice(0, Math.min(count, shelves.length));
+    let created = 0;
+
+    for (const item of chosen) {
+
+        const quantity =
+            1 + Math.floor(Math.random() * Math.min(3, Number(item.stock)));
+
+        const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                item: item.item,
+                shelf_id: item.shelfId,
+                quantity: quantity,
+                robot: "",                 // Auto: the fleet decides
+                priority: pickPriority()
+            })
+        });
+
+        if (response.ok) created++;
+
+        randomOrdersButton.textContent =
+            `Creating ${created} / ${chosen.length}…`;
+    }
+
+    return created;
+}
+
+randomOrdersButton?.addEventListener("click", async () => {
+
+    const count = Number(randomCountSelect.value);
+    const label = randomOrdersButton.innerHTML;
+
+    randomOrdersButton.disabled = true;
+
+    try {
+        const created = await createRandomOrders(count);
+        randomOrdersButton.textContent = `✓ ${created} orders created`;
+        refreshOrders();
+    } catch (error) {
+        console.error("Random orders failed:", error);
+        randomOrdersButton.textContent = "Could not create orders";
+    }
+
+    setTimeout(() => {
+        randomOrdersButton.innerHTML = label;
+        randomOrdersButton.disabled = false;
+    }, 2500);
+
+});

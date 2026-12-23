@@ -137,6 +137,18 @@
                         Show delivered
                     </label>
 
+                    <div class="random-orders" title="Create random orders from in-stock items, to test the robot fleet">
+                        <select id="random-count" aria-label="How many random orders">
+                            <option value="10">10</option>
+                            <option value="24" selected>24</option>
+                            <option value="48">48</option>
+                            <option value="96">96</option>
+                        </select>
+                        <button type="button" id="random-orders-btn" class="secondary-button">
+                            &#9889; Random orders
+                        </button>
+                    </div>
+
                     <button
                         type="button"
                         id="create-order-btn"

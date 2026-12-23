@@ -729,3 +729,20 @@ input::placeholder {
         background: #ffffff;
     }
 }
+
+
+/* Orders page: random order generator */
+.random-orders {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.random-orders select {
+    width: auto;
+    padding: 10px 8px;
+}
+
+.random-orders .secondary-button {
+    white-space: nowrap;
+}
